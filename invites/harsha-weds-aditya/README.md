@@ -1,28 +1,19 @@
-# Harsha Chaney & Aditya Rai | Wedding invitation, version 8
+# Harsha Chaney & Aditya Rai | Wedding invitation, version 9
 
-Open index.html in a browser. For GitHub Pages, place it at the published root with .nojekyll. No build step or installation is required. Everything except the streamed lovebird film, the song, Google Maps and outbound links is bundled in the HTML.
-
-## Guest experience
-
-Tap the envelope, or swipe it upwards, to reveal the invitation. Use the music button to play the song, or the menu to jump between sections. Select a day, then tap an illustrated card for its tradition and calendar link. On phones, swipe across the cards. Drag the hanging prints, select one to centre it and tap again to enlarge. In the enlarged view, swipe sideways for the next photo or drag down to close. Keyboard users can focus the album, use left or right and press Enter. The footer replays the envelope.
-
-## Version 8
-
-The envelope opens in 3.65 seconds. The portraits reveal over 2.55 seconds and settle over 3.6 seconds. Together follows the lovebirds film. Scroll entrances, hover and touch effects, the lotus favicon and the card animations honour reduced motion. Some browsers cache the first favicon frame.
-
-The illustrations use separate crops from the embedded sheet, with their ivory matte removed in the browser. The original image and video sources are unchanged. The page applies a warm colour treatment during display.
-
-The Google Maps JavaScript API loads near the travel card using the earlier browser key. The map shows the city centre and Tatanagar Junction. Neither pin represents a wedding venue. A Google Maps embed and direct location links provide fallback access. In Google Cloud, check that the key is limited to the intended website domains and the Maps JavaScript API before public sharing. The browser key is visible in the HTML. If you remove the key, the map uses the embed.
+Open index.html in a browser. For GitHub Pages, place index.html and .nojekyll at the published root. No build or installation is needed. The page contains the fonts, illustrations and photos. The music, peacock video, Google Maps and WhatsApp use an internet connection.
 
 ## Before sharing
 
-- The portraits and wedding detail photos are Pexels stand-ins. To personalise the portraits, replace the bride and groom entries in the embedded script tags with data-key attributes with image data URLs. The portrait frames use a 4:5 ratio. Update the alt text too.
-- Find window.WEDDING in index.html. Edit venue.name, venue.address and venue.map when the location is confirmed. Use a full Google Maps link. Until then, the travel section links to Jamshedpur and Tatanagar Junction.
-- The wedding card, page title and link preview give the wedding date as 22 February 2027. The celebrations section still lists the pre-wedding functions on 19 February.
-- The music button streams a placeholder song, Ed Sheeran's "Perfect", from Cloudinary. It starts loading only when a guest taps the button. To change it, search for <audio in index.html and replace the src link.
-- All times are in India Standard Time. The original title “Subhami Sagan” is retained. Bidai is listed as “After the wedding” with 6 to 7 pm IST reserved on 22 February in the calendar download.
-- The wishes form opens a draft for +91 93046 19889. The guest sends it in WhatsApp. The page does not store messages or track delivery. Anyone with the HTML can see the destination number.
-- The lovebird film streams from Cloudinary and starts downloading about a screen before guests reach it. To change it, search for id="lovebirds" and replace the data-src link. Search for const MEET_AT=.5 to change when the words appear, as a share of the film's length. With "Reduce motion" on, the film does not autoplay. Guests see its last frame with a "Play the film" button. If the film cannot load, the section shows the words on the rose band.
+- Replace both pairs of parent placeholders in index.html. Search for “Daughter of” and “Son of”. Each pair is independent.
+- The portraits and wedding photographs are Pexels stand-ins. The embedded script tags with data-key="bride" and data-key="groom" hold the two portrait image data URLs. Update their alt text when replacing them.
+- The invitation is from the Chaney family. The wish opens a WhatsApp draft addressed to Harsha at +91 82101 22391. Guests review it and tap Send. The page does not send or store messages automatically.
+- Confirm the locations and calendar end times in window.WEDDING. All six events currently use Aastha Twin City Clubhouse. Set an individual event’s venue and map fields if a ceremony is elsewhere. The Sagan, Haldi and Sangeet start at 10 AM, 2 PM and 5.30 PM IST on Friday, 19 February 2027. Monday, 22 February retains the previous schedule. Bidai shows “After the wedding” and reserves 6 to 7 PM in the calendar.
+- The supplied map pin resolves to Aastha Twin City, Baridih. Travel estimates are approximate driving distances and times to that pin. The route buttons open Google Maps for live directions from Tatanagar Junction or Birsa Munda Airport. The browser Maps key is visible in the page. Check the Google Cloud domain and API restrictions before sharing publicly.
+- To change the film later, replace the data-src value in the video element with id="peacock". FAN_OPEN controls when the couple’s names fade, currently 6 seconds. The warm colour treatment is applied by the #union video CSS rule. Replace the audio src separately to change the song.
+
+## Guest experience
+
+Tap the wax seal or swipe up to open. Both dates appear in sequence. Tap each illustrated card for the details, map and calendar. On phones, swipe within each date or use its own navigation dots. To revisit the envelope, use the footer. Guests who prefer reduced motion can see the content without the opening sequence.
 
 ## Credits
 
@@ -30,7 +21,7 @@ The Google Maps JavaScript API loads near the travel card using the earlier brow
 - Groom by Aman Ajimal Fashion Stylist, Pexels. https://www.pexels.com/photo/a-man-wearing-sherwani-looking-afar-12713393/
 - Gallery from the supplied invitation, Pexels photo IDs 4105332, 14144664, 1911580, 29169311, 23716300 and 9314287.
 - Original paper, silk, seal and nazar artwork from the supplied invitation. The garden, arch, lotuses, shagun envelope and ceremony illustrations were created for this invitation.
-- Great Vibes, Cormorant Garamond, Jost, EB Garamond, Tiro Gurmukhi and Tiro Devanagari Hindi. The font licenses are embedded at the end of index.html.
+- Cinzel, Great Vibes, Cormorant Garamond, Jost, EB Garamond, Tiro Gurmukhi and Tiro Devanagari Hindi. The font licenses are embedded at the end of index.html.
 
 - Song: "Perfect" by Ed Sheeran, streamed from the supplied URL https://res.cloudinary.com/vfzaqt3c/video/upload/v1786998324/Ed_Sheeran_-_Perfect.mp3
-- Lovebird film streamed from the supplied URL https://res.cloudinary.com/dxrqlmgcz/video/upload/v1797600508/gemini_generated_video_b79b89a1_gwr_video_mvp_xorlm4.mp4
+- Temporary peacock film supplied by the host, streamed from https://thinkingods.com/demos/peacock-hero/hero.mp4
