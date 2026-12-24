@@ -979,6 +979,32 @@ html{scrollbar-gutter:stable}
 .pairFrame.staticFallback .join{cursor:default}
 @media (prefers-reduced-motion:reduce){.join>*{transition:none}}
 
+/* The full-height master has a moving crop. Keep the original vertical framing. */
+#union{aspect-ratio:16/9;min-height:0;height:auto;background:#4b1021}
+#union .union-film{background:center/cover no-repeat url('assets/dance.webp')}
+#union video{display:block;object-fit:cover;object-position:50% 50%;opacity:1;transition:none}
+#union .union-words{display:none}
+#union:before,#union:after{background:linear-gradient(90deg,#b78238,#ffe2a1,#b78238);height:1px}
+#union .film-pill,#union .film-pill.center{
+ position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;translate:none;min-width:46px;min-height:46px;
+ padding:0 17px;gap:8px;background:#4c0d22df;border-color:#f7ce8c;box-shadow:0 3px 12px #220a0a42;
+ color:#fff1d4;animation:filmButton .38s ease-out both
+}
+#union .film-pill svg{width:21px;height:21px;stroke-width:1.7}
+#union .film-pill:focus-visible{outline-offset:2px;outline-color:#ffe8bc}
+@keyframes filmButton{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:800px){
+ #union{aspect-ratio:1.12}
+ #union .film-pill,#union .film-pill.center{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;right:12px;bottom:12px;gap:0}
+ #union .film-pill span{display:none}
+ #union .film-pill svg{width:20px;height:20px}
+ .dayBlock .functionRail,.dayBlock .functionRail *{touch-action:pan-y;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+ .dayBlock .painting canvas,.dayBlock .front svg,.dayBlock .front .glow{pointer-events:none}
+ .dayBlock .back{overflow-y:auto}
+ .dayBlock .functionRail{overflow:clip}
+}
+@media(prefers-reduced-motion:reduce){#union .film-pill{animation:none}}
+
 </style>
 
 
@@ -1080,15 +1106,15 @@ html{scrollbar-gutter:stable}
 </section>
 <section id="union" aria-labelledby="unionTitle">
   <div class="union-film">
-    <video id="weddingFilm" data-src="assets/wedding.mp4" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="A bride and groom dance in a palace courtyard beneath falling petals"></video>
+    <video id="weddingFilm" data-src="assets/dance.mp4" poster="assets/dance.webp" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="A bride and groom dance in a palace courtyard beneath falling petals"></video>
     <span class="buffer" aria-hidden="true"></span>
   </div>
   <div class="union-words">
     <svg class="lotus" aria-hidden="true"><use href="#lotus"/></svg>
     <h2 id="unionTitle">Harsha &amp; Aditya</h2>
   </div>
-  <button type="button" class="film-pill union-play" hidden>▶ Play the film</button>
-  <button type="button" class="film-pill union-replay" hidden><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.4 8.4 0 1 1 2 7"/></svg> Watch again</button>
+  <button type="button" class="film-pill union-play" hidden aria-label="Play wedding film"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4 20 12 7 20Z"/></svg><span>Play the film</span></button>
+  <button type="button" class="film-pill union-replay" hidden aria-label="Replay wedding film" title="Replay wedding film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v7h7M4 11a8.4 8.4 0 1 1 2 7"/></svg><span>Watch again</span></button>
 </section>
 <section id="events" class="wine">
   <div class="inside">
@@ -1665,34 +1691,79 @@ function mountDay(group){
   if(!mobileRail.matches||!['ArrowLeft','ArrowRight'].includes(ev.key))return;
   ev.preventDefault();move(index+(ev.key==='ArrowLeft'?-1:1),true)
  });
- rail.addEventListener('pointerdown',e=>{
-  if(!mobileRail.matches||e.button||!e.isPrimary)return;
+ // On touch screens, keep the original touch target for the full gesture.
+ // Reassigning pointer capture from a child can emit a bubbling capture loss.
+ function startDrag(kind,id,p,t){
+  if(!mobileRail.matches||drag)return;
   blockClick=0;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,w:cards[index].card.offsetWidth*1.02,active:false};
- });
- rail.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
-  if(!drag.active){
-   if(Math.hypot(dx,dy)<7)return;
-   if(Math.abs(dx)<=Math.abs(dy)){drag=null;return}
-   drag.active=true;
+  drag={kind,id,x:p.clientX,y:p.clientY,t,w:cards[index].card.offsetWidth*1.02,active:false};
+ }
+ function trackDrag(p,e){
+  const g=drag;
+  const dx=g.x-p.clientX,dy=g.y-p.clientY;
+  if(!g.active){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+   if(Math.abs(dy)>=Math.abs(dx)){drag=null;return}
    cancelAnimationFrame(animation);
-   rail.setPointerCapture(e.pointerId);
-   drag.base=offset;
+   g.active=true;g.base=offset;
+   if(g.kind==='pointer'){
+    try{rail.setPointerCapture(g.id)}catch{}
+   }
   }
-  if(!still())render(Math.max(-1,Math.min(1,drag.base+dx/drag.w)));
- });
- function end(e){
-  if(!drag||drag.id!==e.pointerId)return;
+  if(e.cancelable)e.preventDefault();
+  if(!still())render(Math.max(-1,Math.min(1,g.base+dx/g.w)));
+ }
+ function finishDrag(p,t,cancel=false){
   const g=drag;drag=null;
-  if(!g.active)return;
-  blockClick=performance.now()+400;
-  const dx=g.x-e.clientX,v=Math.abs(dx)/Math.max(1,e.timeStamp-g.t);
-  const advance=e.type==='pointerup'&&(Math.abs(dx)>g.w*.18||(Math.abs(dx)>18&&v>.32));
+  if(!g)return;
+  const dx=p?g.x-p.clientX:0,dy=p?g.y-p.clientY:0;
+  const distance=Math.abs(dx);
+  // A fast flick can have a touchend but no intermediate touchmove.
+  if(!g.active&&(cancel||distance<14||distance<=Math.abs(dy)))return;
+  blockClick=performance.now()+410;
+  const advance=!cancel&&(distance>=Math.min(38,g.w*.14)||(distance>=16&&distance/Math.max(1,t-g.t)>.28));
   move(index+(advance?Math.sign(dx):0))
  }
- ['pointerup','pointercancel','lostpointercapture'].forEach(type=>rail.addEventListener(type,end));
+ const touchEvents='ontouchstart' in window||typeof TouchEvent!=='undefined';
+ function matchingTouch(list){
+  for(let i=0;i<list.length;i++)if(list[i].identifier===drag.id)return list[i];
+ }
+ if(touchEvents){
+  rail.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1){if(drag?.kind==='touch')finishDrag(null,e.timeStamp,true);return}
+   const p=e.touches[0];
+   startDrag('touch',p.identifier,p,e.timeStamp)
+  },{capture:true,passive:true});
+  rail.addEventListener('touchmove',e=>{
+   if(drag?.kind!=='touch')return;
+   if(e.touches.length!==1){finishDrag(null,e.timeStamp,true);return}
+   const p=matchingTouch(e.touches);
+   if(p)trackDrag(p,e);
+  },{capture:true,passive:false});
+  rail.addEventListener('touchend',e=>{
+   if(drag?.kind!=='touch')return;
+   const p=matchingTouch(e.changedTouches);
+   if(!p)return;
+   if(drag.active&&e.cancelable)e.preventDefault();
+   finishDrag(p,e.timeStamp)
+  },{capture:true,passive:false});
+  rail.addEventListener('touchcancel',e=>{
+   if(drag?.kind==='touch')finishDrag(null,e.timeStamp,true)
+  },{capture:true,passive:true});
+ }
+ // Mouse, stylus, and browsers with only Pointer Events.
+ rail.addEventListener('pointerdown',e=>{
+  if((touchEvents&&e.pointerType==='touch')||e.button!==0||!e.isPrimary)return;
+  startDrag('pointer',e.pointerId,e,e.timeStamp)
+ });
+ const ownsPointer=e=>drag?.kind==='pointer'&&e.pointerId===drag.id;
+ window.addEventListener('pointermove',e=>{if(ownsPointer(e))trackDrag(e,e)},{passive:false});
+ window.addEventListener('pointerup',e=>{if(ownsPointer(e))finishDrag(e,e.timeStamp)});
+ window.addEventListener('pointercancel',e=>{if(ownsPointer(e))finishDrag(null,e.timeStamp,true)});
+ rail.addEventListener('lostpointercapture',e=>{
+  if(e.target===rail&&ownsPointer(e)&&drag.active)finishDrag(null,e.timeStamp,true)
+ });
+ window.addEventListener('blur',()=>{if(drag)finishDrag(null,performance.now(),true)});
  rail.addEventListener('click',e=>{
   if(e.detail&&performance.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}
  },true);
@@ -2005,65 +2076,61 @@ new IntersectionObserver((entries,watch)=>{
  if(!entries[0].isIntersecting)return;
  watch.disconnect();passage.classList.add('is-revealed','is-fanned');revealTravelFx();
 },{threshold:.22}).observe(passage);
-// Change the video data-src to swap films. Fade the lettering as the dance begins.
-const TITLE_FADE=6.0;
-const union=$('#union'),weddingFilm=$('#weddingFilm'),unionPlay=union.querySelector('.union-play'),unionReplay=union.querySelector('.union-replay');
-let filmFailed=false,filmBlocked=false,filmBufferT=0,filmWatchT=0;
-function loadFilm(){if(!weddingFilm.getAttribute('src')&&weddingFilm.dataset.src){weddingFilm.preload='auto';weddingFilm.src=weddingFilm.dataset.src}}
-function showWords(){union.classList.add('met')}
-function hideWords(){union.classList.add('instant');union.classList.remove('met');void union.offsetWidth;union.classList.remove('instant')}
-function filmFail(){
- filmFailed=true;clearTimeout(filmBufferT);clearTimeout(filmWatchT);
- union.classList.remove('buffering','rolling','held');union.classList.add('no-film','met');
- unionPlay.hidden=unionReplay.hidden=true;
-}
-// Show the last frame without autoplay for reduced motion.
-function holdLastFrame(){
- if(!isFinite(weddingFilm.duration)||!weddingFilm.duration)return;
- weddingFilm.pause();weddingFilm.currentTime=Math.max(0,weddingFilm.duration-.06);
- union.classList.add('held');showWords();
- unionPlay.classList.remove('center');unionPlay.hidden=false;
-}
-function playWeddingFilm(fromStart){
- if(filmFailed)return;
- loadFilm();filmBlocked=false;unionPlay.hidden=true;unionReplay.hidden=true;
- if(fromStart){hideWords();union.classList.remove('held','rolling');try{weddingFilm.currentTime=0}catch{}}
- clearTimeout(filmWatchT);filmWatchT=setTimeout(()=>{if(weddingFilm.readyState<2)filmFail()},15000);
- clearTimeout(filmBufferT);filmBufferT=setTimeout(()=>{if(weddingFilm.paused||weddingFilm.readyState<3)union.classList.add('buffering')},400);
- weddingFilm.muted=true;const p=weddingFilm.play();
- if(p)p.catch(err=>{
-  if(err.name==='AbortError'||filmFailed)return;
-  if(err.name==='NotSupportedError'){filmFail();return}
-  // Autoplay refused (for example, Low Power Mode): one clear button in the middle of the frame.
-  filmBlocked=true;clearTimeout(filmBufferT);union.classList.remove('buffering');
-  unionPlay.classList.add('center');unionPlay.hidden=false;
+// Keep the image and video in the same frame, including while a replay seeks.
+(()=>{
+ const union=$('#union'),film=$('#weddingFilm'),play=union.querySelector('.union-play'),replay=union.querySelector('.union-replay');
+ let visible=false,manual=false,blocked=false,failed=false,pending=false;
+ function load(){
+  if(film.getAttribute('src'))return;
+  film.preload='auto';film.src=film.dataset.src;
+ }
+ function showPlay(retry=false){
+  play.hidden=false;replay.hidden=true;
+  play.setAttribute('aria-label',retry?'Retry wedding film':'Play wedding film');
+  play.title=play.getAttribute('aria-label');
+  play.querySelector('span').textContent=retry?'Retry film':'Play the film';
+ }
+ function start(byGuest=false){
+  if(pending)return;
+  if(byGuest){
+   manual=true;blocked=false;
+   if(failed){failed=false;film.load()}
+  }else if(!visible||document.hidden||blocked||failed||film.ended||(still()&&!manual))return;
+  load();film.muted=true;
+  if(film.ended)film.currentTime=0;
+  play.hidden=replay.hidden=true;pending=true;
+  const promise=film.play();
+  if(promise)promise.catch(err=>{
+   pending=false;
+   if(err.name!=='AbortError'||visible){blocked=true;showPlay(failed)}
+  })
+ }
+ function pauseFilm(){film.pause();pending=false;union.classList.remove('buffering')}
+ film.addEventListener('playing',()=>{
+  pending=false;play.hidden=replay.hidden=true;union.classList.remove('buffering');
+  if(!visible||document.hidden)pauseFilm()
  });
-}
-weddingFilm.addEventListener('playing',()=>{clearTimeout(filmBufferT);clearTimeout(filmWatchT);union.classList.remove('buffering');union.classList.add('rolling');unionPlay.hidden=true});
-weddingFilm.addEventListener('waiting',()=>{if(!weddingFilm.ended&&!union.classList.contains('held'))union.classList.add('buffering')});
-weddingFilm.addEventListener('timeupdate',()=>{if(weddingFilm.duration&&weddingFilm.currentTime>=Math.min(TITLE_FADE,weddingFilm.duration*.9)&&!weddingFilm.seeking)showWords()});
-weddingFilm.addEventListener('ended',()=>{union.classList.add('held');showWords();unionReplay.hidden=false});
-weddingFilm.addEventListener('loadeddata',()=>{clearTimeout(filmWatchT);if(still()&&!union.classList.contains('rolling'))holdLastFrame()});
-weddingFilm.addEventListener('error',()=>{if(!filmFailed&&weddingFilm.getAttribute('src')){
- if(!weddingFilm.dataset.retry){
-  weddingFilm.dataset.retry='1';
-  weddingFilm.src='https://www.projectarthouse.com/invites/harsha-weds-aditya/assets/gemini_generated_video_27c6a5c3_gwr_video_mvp.mp4';
-  if(!still()&&union.getBoundingClientRect().top<innerHeight&&union.getBoundingClientRect().bottom>0)playWeddingFilm(false)
- }else filmFail()
-}});
-unionPlay.onclick=()=>playWeddingFilm(true);
-unionReplay.onclick=()=>playWeddingFilm(true);
-// Fetch the film a screen or so before it arrives, so the 6 MB page loads first.
-new IntersectionObserver(entries=>{if(entries[0].isIntersecting)loadFilm()},{rootMargin:'120% 0px'}).observe(union);
-// Play once most of the frame is on screen; pause if it leaves before the dance ends.
-new IntersectionObserver(entries=>{
- const visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.44;
- if(filmFailed)return;
- if(still()){if(visible&&weddingFilm.readyState>=2&&!union.classList.contains('rolling'))holdLastFrame();return}
- if(visible){if(!weddingFilm.ended&&weddingFilm.paused&&!filmBlocked&&!union.classList.contains('held'))playWeddingFilm(false)}
- else if(!weddingFilm.paused){weddingFilm.pause();clearTimeout(filmBufferT);union.classList.remove('buffering')}
-},{threshold:[0,.45]}).observe(union);
-
+ film.addEventListener('waiting',()=>{if(!film.paused&&visible)union.classList.add('buffering')});
+ film.addEventListener('ended',()=>{
+  pending=false;manual=false;union.classList.remove('buffering');play.hidden=true;replay.hidden=false
+ });
+ film.addEventListener('error',()=>{
+  failed=true;pending=false;union.classList.remove('buffering');showPlay(true)
+ });
+ replay.onclick=play.onclick=()=>start(true);
+ new IntersectionObserver(([e],io)=>{if(e.isIntersecting){io.disconnect();if(!still())load()}},{rootMargin:'90% 0px'}).observe(union);
+ function check(){
+  if(!visible||document.hidden){pauseFilm();return}
+  if(film.ended){replay.hidden=false;return}
+  if(still()&&!manual){showPlay();return}
+  if(film.paused)start()
+ }
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.4;check()
+ },{threshold:[0,.4]}).observe(union);
+ document.addEventListener('visibilitychange',check);
+ reduced.addEventListener('change',()=>{manual=false;if(still())pauseFilm();check()});
+})();
 
 /* ================= Wiring the motion into each part of the invitation ================= */
 // Scroll progress: a hairline of gold that always shows where you are.
@@ -2261,7 +2328,7 @@ fx('footer > .link,#restart','fade',{delay:400});
  const sections=$$('main>section,footer');
  const seen=new WeakSet();
  const entrances={
-  invite:['.gurudwara','h2'],union:['.union-film'],events:['h2'],
+  invite:['.gurudwara','h2'],events:['h2'],
   venue:['.travel-note','.atlas'],luck:['h2','#charm','#blessing'],wishes:['h2','.suggestions','#letter'],footer:['.lotus','h2','#credit']
  };
  const observer=new IntersectionObserver(list=>list.forEach(entry=>{
@@ -2274,7 +2341,7 @@ fx('footer > .link,#restart','fade',{delay:400});
    const el=s.querySelector(selector);if(!el)return;
    if(el.dataset.fx)return;
    const side=selector==='.atlas'?1:selector==='.travel-note'?-1:0;
-   el.animate([{opacity:.1,translate:side*38+'px '+(side?10:35)+'px',scale:selector==='.union-film'?1.09:.955},{opacity:1,translate:'0 0',scale:1}],{duration:side?1650:1300,delay:i*175,easing:'cubic-bezier(.18,.7,.18,1)',fill:'backwards'})
+   el.animate([{opacity:.1,translate:side*38+'px '+(side?10:35)+'px',scale:.955},{opacity:1,translate:'0 0',scale:1}],{duration:side?1650:1300,delay:i*175,easing:'cubic-bezier(.18,.7,.18,1)',fill:'backwards'})
   })
  }),{threshold:0,rootMargin:'0px 0px -8% 0px'});
  sections.forEach(s=>observer.observe(s));

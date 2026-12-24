@@ -1,10 +1,10 @@
-# Harsha Chaney & Aditya Rai | Wedding invitation v11
+# Harsha Chaney & Aditya Rai | Wedding invitation v12
 
 Extract the ZIP and open index.html. For GitHub Pages, copy index.html, .nojekyll and all files inside assets into the invitation folder, keeping the assets subfolder. Existing files in that folder can stay in place. There is no build step.
 
 ## Celebrations
 
-All times are in India Standard Time. Guests can tap any function in the schedule, swipe, or use the arrows on either side of a card. Tap the centre card for details, a venue link and a calendar download.
+All times are in India Standard Time. Guests can tap any function in the schedule, swipe horizontally on the front or back of a card, or use the arrows on either side of a card. Tap the centre card for details, a venue link and a calendar download.
 
 | Friday, 19 February 2027 | Monday, 22 February 2027 |
 | --- | --- |
@@ -20,7 +20,7 @@ The event information lives in window.WEDDING in index.html. The v9 end times an
 - The two original portraits share one 10-second video in assets/portraits.mp4. Both arches use this file to keep the gestures synchronized. The last quarter-second holds the smile. The poster in assets/portraits.webp is shown before playback and with reduced motion.
 - Tap either portrait or the centre symbol to pause, resume or replay the pair. The ampersand becomes a heart at 4.4 seconds and returns at 7.8 seconds.
 - Maps and WhatsApp require an internet connection. Keep the existing Maps browser key restricted to your production domains and the Maps JavaScript API.
-- The ten-second dance film is in assets/wedding.mp4. It is muted and plays in view. The supplied Project Arthouse version serves as a backup. The optional music button uses the instrumental file from the original invitation in assets/melody.mp3.
+- The ten-second dance film in assets/dance.mp4 has a moving crop to eliminate the black bars. Upload assets/dance.webp alongside it for the opening frame. Playback is muted, with a replay control in the lower right. The optional music button uses the instrumental file from the original invitation in assets/melody.mp3.
 
 ## Credits
 
