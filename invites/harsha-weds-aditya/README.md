@@ -1,27 +1,30 @@
-# Harsha Chaney & Aditya Rai | Wedding invitation, version 9
+# Harsha Chaney & Aditya Rai | Wedding invitation v11
 
-Open index.html in a browser. For GitHub Pages, place index.html and .nojekyll at the published root. No build or installation is needed. The page contains the fonts, illustrations and photos. The music, peacock video, Google Maps and WhatsApp use an internet connection.
+Extract the ZIP and open index.html. For GitHub Pages, copy index.html, .nojekyll and all files inside assets into the invitation folder, keeping the assets subfolder. Existing files in that folder can stay in place. There is no build step.
 
-## Before sharing
+## Celebrations
 
-- Replace both pairs of parent placeholders in index.html. Search for “Daughter of” and “Son of”. Each pair is independent.
-- The portraits and wedding photographs are Pexels stand-ins. The embedded script tags with data-key="bride" and data-key="groom" hold the two portrait image data URLs. Update their alt text when replacing them.
-- The invitation is from the Chaney family. The wish opens a WhatsApp draft addressed to Harsha at +91 82101 22391. Guests review it and tap Send. The page does not send or store messages automatically.
-- Confirm the locations and calendar end times in window.WEDDING. All six events currently use Aastha Twin City Clubhouse. Set an individual event’s venue and map fields if a ceremony is elsewhere. The Sagan, Haldi and Sangeet start at 10 AM, 2 PM and 5.30 PM IST on Friday, 19 February 2027. Monday, 22 February retains the previous schedule. Bidai shows “After the wedding” and reserves 6 to 7 PM in the calendar.
-- The supplied map pin resolves to Aastha Twin City, Baridih. Travel estimates are approximate driving distances and times to that pin. The route buttons open Google Maps for live directions from Tatanagar Junction or Birsa Munda Airport. The browser Maps key is visible in the page. Check the Google Cloud domain and API restrictions before sharing publicly.
-- To change the film later, replace the data-src value in the video element with id="peacock". FAN_OPEN controls when the couple’s names fade, currently 6 seconds. The warm colour treatment is applied by the #union video CSS rule. Replace the audio src separately to change the song.
+All times are in India Standard Time. Guests can tap any function in the schedule, swipe, or use the arrows on either side of a card. Tap the centre card for details, a venue link and a calendar download.
 
-## Guest experience
+| Friday, 19 February 2027 | Monday, 22 February 2027 |
+| --- | --- |
+| Sagan at 10 AM | Anand Karaj at 9.30 AM |
+| Haldi at 2 PM | Vivah at 2 PM |
+| Sangeet at 5.30 PM | Bidai after Vivah |
 
-Tap the wax seal or swipe up to open. Both dates appear in sequence. Tap each illustrated card for the details, map and calendar. On phones, swipe within each date or use its own navigation dots. To revisit the envelope, use the footer. Guests who prefer reduced motion can see the content without the opening sequence.
+The event information lives in window.WEDDING in index.html. The v9 end times and the 6 to 7 PM calendar slot for Bidai are unchanged. The invitation shows Bidai as “After the wedding”. Each event uses the ATC Club pin at Aastha Twin City in Baridih, Jamshedpur.
+
+## Sharing
+
+- Wishes open a WhatsApp draft addressed to Harsha and Aditya at +91 80511 46510. The guest reviews and sends the message.
+- The two original portraits share one 10-second video in assets/portraits.mp4. Both arches use this file to keep the gestures synchronized. The last quarter-second holds the smile. The poster in assets/portraits.webp is shown before playback and with reduced motion.
+- Tap either portrait or the centre symbol to pause, resume or replay the pair. The ampersand becomes a heart at 4.4 seconds and returns at 7.8 seconds.
+- Maps and WhatsApp require an internet connection. Keep the existing Maps browser key restricted to your production domains and the Maps JavaScript API.
+- The ten-second dance film is in assets/wedding.mp4. It is muted and plays in view. The supplied Project Arthouse version serves as a backup. The optional music button uses the instrumental file from the original invitation in assets/melody.mp3.
 
 ## Credits
 
-- Bride by Arfin Ovi, Pexels. https://www.pexels.com/photo/stunning-traditional-indian-bridal-portrait-30497750/
-- Groom by Aman Ajimal Fashion Stylist, Pexels. https://www.pexels.com/photo/a-man-wearing-sherwani-looking-afar-12713393/
-- Gallery from the supplied invitation, Pexels photo IDs 4105332, 14144664, 1911580, 29169311, 23716300 and 9314287.
+- Harsha and Aditya portrait clips supplied by Project Arthouse. Original files in the GitHub invitation assets folder are gemini_generated_video_b0d2c7b6_gwr_video_mvp.mp4 and gemini_generated_video_bf52179d_gwr_video_mvp.mp4.
 - Original paper, silk, seal and nazar artwork from the supplied invitation. The garden, arch, lotuses, shagun envelope and ceremony illustrations were created for this invitation.
 - Cinzel, Great Vibes, Cormorant Garamond, Jost, EB Garamond, Tiro Gurmukhi and Tiro Devanagari Hindi. The font licenses are embedded at the end of index.html.
-
-- Song: "Perfect" by Ed Sheeran, streamed from the supplied URL https://res.cloudinary.com/vfzaqt3c/video/upload/v1786998324/Ed_Sheeran_-_Perfect.mp3
-- Temporary peacock film supplied by the host, streamed from https://thinkingods.com/demos/peacock-hero/hero.mp4
+- Wedding film supplied by Project Arthouse. https://github.com/rootln/projectarthouse/blob/main/invites/harsha-weds-aditya/assets/gemini_generated_video_27c6a5c3_gwr_video_mvp.mp4
