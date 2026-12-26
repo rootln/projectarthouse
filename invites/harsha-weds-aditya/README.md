@@ -1,4 +1,4 @@
-# Harsha Chaney & Aditya Rai | Wedding invitation v13
+# Harsha Chaney & Aditya Rai | Wedding invitation v14
 
 Extract the ZIP and open index.html. For GitHub Pages, copy index.html, .nojekyll and all files inside assets into the invitation folder, keeping the assets subfolder. Existing files in that folder can stay in place. There is no build step.
 

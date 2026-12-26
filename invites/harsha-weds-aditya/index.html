@@ -826,7 +826,7 @@ html{scrollbar-gutter:stable}
 .functionRail .face{transition:transform .68s cubic-bezier(.44,.06,.2,1),box-shadow .42s}
 .functionRail .back .link{min-height:44px}
 .functionRail .back{overscroll-behavior-y:auto}
-.edge,.swipeCue{display:none}
+.edge{display:none}
 .dayBlock{scroll-margin-top:max(62px,env(safe-area-inset-top))}
 @media(max-width:800px){
  .controls{left:10px;right:10px;top:max(env(safe-area-inset-top),10px)}
@@ -863,9 +863,7 @@ html{scrollbar-gutter:stable}
  .edge:active svg{scale:.88}
  .prevCard{left:0;justify-items:start;padding-left:clamp(4px,1.55vw,12px)}
  .nextCard{right:0;justify-items:end;padding-right:clamp(4px,1.55vw,12px)}
- .nextCard svg,.swipeCue svg:last-child{rotate:180deg}
- .swipeCue{display:flex;gap:12px;align-items:center;justify-content:center;font:italic 1.14rem/1.35 Text,serif;color:#ffe2ac}
- .swipeCue svg{width:32px;height:18px;color:var(--foil);stroke-width:1.4}
+ .nextCard svg{rotate:180deg}
  .dayBlock .face{box-shadow:0 8px 15px #17001144,0 3px 0 #c7a05c,inset 0 0 0 6px #fff6e4,inset 0 0 0 7px #be8b35,inset 0 0 0 10px #fff5e6,inset 0 0 0 11px #c9a875}
  .dayBlock .face,.dayBlock .edge{touch-action:pan-y pinch-zoom}
  #events #save{margin-top:2.25rem}
@@ -884,10 +882,16 @@ html{scrollbar-gutter:stable}
  #events #save{font-size:.94rem}
  .dayBlock .front time{font-size:1rem}
 }
-@media(prefers-reduced-motion:no-preference){
- .unfurled .swipeCue svg{animation:pointOut 1.8s ease-in-out infinite}
- .unfurled .swipeCue svg:last-child{--step:6px}
- @keyframes pointOut{0%,100%{translate:0}48%{translate:var(--step,-6px)}}
+@media (max-width:800px) and (prefers-reduced-motion:no-preference){
+ .dayBlock.unfurled .edge:not([hidden]):not(:disabled) svg{
+  animation:arrowBreath 2.8s ease-in-out infinite;
+  transform-origin:center;
+ }
+ @keyframes arrowBreath{
+  0%,90%,100%{transform:scale(1);box-shadow:0 3px 9px #42071d4a,0 0 0 0 #ffd99200}
+  45%{transform:scale(1.085);box-shadow:0 3px 9px #42071d4a,0 0 0 4px #ffd99254,0 0 14px #ffce7870}
+ }
+ .dayBlock.unfurled .edge:active svg{animation-play-state:paused}
 }
 @media(prefers-reduced-motion:reduce){.functionRail .face,.dayDots button:after{transition:none!important}}
 @media(max-width:800px){
@@ -925,9 +929,7 @@ html{scrollbar-gutter:stable}
  #events .dayLabel h3{font-size:clamp(1.7rem,7.6vw,2rem)}
  #events .dayLabel>span{font-size:.84rem}
 }
-.mobileInstruction{display:none}
 @media(max-width:800px){
- .mobileInstruction{display:inline}
  .timeZone{display:block;font:400 .88rem/1.65 var(--sans);letter-spacing:.02em}
  #events .dayBlock{margin-top:1.6rem}
  #events .inside{padding-top:62px}
@@ -1019,9 +1021,6 @@ html{scrollbar-gutter:stable}
 footer h2{font-size:min(10.5vw,4.65rem)}
 /* The rail ends at the first and last function of each day. */
 .dayBlock .edge[hidden]{display:none!important}
-.swipeCue>span{min-width:7em}
-.swipeCue svg{flex-shrink:0}
-.swipeCue svg:only-of-type{rotate:0}
 .dayBlock .functionRail .back a.link{line-height:1.35;text-wrap:balance;justify-content:center;max-width:100%;text-underline-offset:3px}
 .dayBlock .functionRail [data-event=anand] a.link{font-size:1rem}
 .ceremony-map{margin:22px auto 0;max-width:26rem;border-top:1px solid #b2804055;padding:15px 0 0}
@@ -1156,7 +1155,7 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
   <div class="inside">
     <p class="kicker" lang="pa">ਜਸ਼ਨ</p><h2>The Celebrations</h2>
     <p class="intro">Join the Chaney family in Jamshedpur.</p>
-    <p class="flip-help"><span class="mobileInstruction">Swipe to explore. </span>Tap a card for details.<span class="timeZone"> All times are in IST.</span></p>
+    <p class="flip-help">Tap a card for details.<span class="timeZone"> All times are in IST.</span></p>
     <section class="dayBlock" id="prewedding" aria-labelledby="preDate">
      <div class="dayLabel"><span>Friday</span><h3 id="preDate"><time datetime="2027-02-19">19 February 2027</time></h3></div>
      <div class="functionRail" role="group" aria-label="Friday celebrations"></div>
@@ -1631,9 +1630,7 @@ const mobileRail=matchMedia('(max-width:800px)');
 function mountDay(group){
  const day=group.querySelector('time').dateTime,rail=group.querySelector('.functionRail'),dots=group.querySelector('.dayDots');
  const items=events.filter(e=>e.day===day),cards=[],buttons=[];
- const cue=create('div','','swipeCue');
- cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 34 16"><path d="M32 8H2l7-6M2 8l7 6"/></svg><span>Swipe for more</span><svg aria-hidden="true" viewBox="0 0 34 16"><path d="M32 8H2l7-6M2 8l7 6"/></svg>';
- group.insertBefore(dots,rail);group.append(cue);
+ group.insertBefore(dots,rail);
  items.forEach((e,i)=>{
   const card=create('article','','function-card');
   card.style.setProperty('--n',i);card.dataset.event=e.id;
@@ -1712,10 +1709,6 @@ function mountDay(group){
    if(neighbour)b.setAttribute('aria-label',(i?'Next':'Previous')+' function, '+neighbour.title);
    else b.removeAttribute('aria-label');
   });
-  // The cue describes the direction the guest's finger should move.
-  cue.querySelector('span').textContent=index===0?'Swipe left':index===n-1?'Swipe right':'Swipe either way';
-  cue.firstElementChild.style.visibility=index===n-1?'hidden':'visible';
-  cue.lastElementChild.style.visibility=index===0?'hidden':'visible';
   live.textContent=phone?items[index].title+', '+items[index].time+', '+(index+1)+' of '+n:'';
  }
  function move(target,keyboard=false){
