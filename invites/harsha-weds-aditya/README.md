@@ -1,4 +1,4 @@
-# Harsha Chaney & Aditya Rai | Wedding invitation v14
+# Harsha Chaney & Aditya Rai | Wedding invitation v16
 
 Extract the ZIP and open index.html. For GitHub Pages, copy index.html, .nojekyll and all files inside assets into the invitation folder, keeping the assets subfolder. Existing files in that folder can stay in place. There is no build step.
 
@@ -20,7 +20,7 @@ The event information lives in window.WEDDING in index.html. The v9 end times an
 - The two original portraits share one 10-second video in assets/couple-v13.mp4. Both arches use this file to keep the gestures synchronized. The poster in assets/couple-v13.webp is shown before playback and with reduced motion.
 - Tap either portrait or the centre symbol to pause, resume or replay the pair. The ampersand becomes a heart at 4.4 seconds and returns at 7.8 seconds.
 - Maps and WhatsApp require an internet connection. Keep the existing Maps browser key restricted to your production domains and the Maps JavaScript API.
-- The ten-second dance film in assets/dance.mp4 has a moving crop to eliminate the black bars. Upload assets/dance.webp alongside it for the opening frame. Playback is muted, with a replay control in the lower right. The optional music button uses the instrumental file from the original invitation in assets/melody.mp3.
+- The ten-second dance film in assets/dance.mp4 has a moving crop to eliminate the black bars. Upload assets/dance.webp alongside it for the opening frame. Playback is muted, with a replay control in the lower right. Background music attempts autoplay on page load and retries when a guest opens the envelope or taps the page. The upper-right music button pauses or resumes playback. The source is assets/aaj-sajeya.mp3, the Aaj Sajeya MP3 supplied by Project Arthouse. The complete recording is bundled locally.
 
 ## Credits
 

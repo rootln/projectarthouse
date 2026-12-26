@@ -1023,11 +1023,6 @@ footer h2{font-size:min(10.5vw,4.65rem)}
 .dayBlock .edge[hidden]{display:none!important}
 .dayBlock .functionRail .back a.link{line-height:1.35;text-wrap:balance;justify-content:center;max-width:100%;text-underline-offset:3px}
 .dayBlock .functionRail [data-event=anand] a.link{font-size:1rem}
-.ceremony-map{margin:22px auto 0;max-width:26rem;border-top:1px solid #b2804055;padding:15px 0 0}
-.ceremony-map span{display:block;text-transform:uppercase;letter-spacing:.16em;font:500 .83rem/1.4 var(--sans);color:#805125}
-.ceremony-map a{color:var(--wine);display:inline-flex;align-items:center;justify-content:center;gap:.42em;min-height:44px;font:500 clamp(1.18rem,2vw,1.45rem)/1.16 Text,Georgia,serif;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#b98853;transition:color .3s}
-.ceremony-map a:hover{color:#955316}
-.ceremony-map a svg{height:1em;width:1em;flex-shrink:0}
 footer .compliments{width:min(100%,650px);border:none;margin:2.2rem auto 1rem;padding:0}
 footer .compliments h3{line-height:1.6;letter-spacing:.14em}
 .family-frame{position:relative;margin:1.15rem auto 1.35rem;padding:4px;border:1px solid #edc27d;border-radius:38px 38px 6px 6px;background:linear-gradient(140deg,#b87b37,#ffdd99 40%,#b2762c 76%,#f2cf89);box-shadow:0 15px 34px #22031355}
@@ -1040,6 +1035,22 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
  .family-frame img{border-radius:20px 20px 2px 2px}
 }
 
+/* The family greeting fills the frame, with faces and folded hands kept visible. */
+.family-photo{width:100%;aspect-ratio:1.64;overflow:hidden;position:relative;border-radius:inherit;isolation:isolate;background:#824f31}
+.family-frame .family-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 17%;scale:1.48;transform-origin:50% 20%;border-radius:0;outline:0}
+.family-wait .family-photo{opacity:0}
+.family-frame.family-revealed:after{content:"";pointer-events:none;position:absolute;inset:4px;border-radius:inherit;border:1px solid #fff4cf;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .family-frame.family-revealed:after{animation:portraitGold 1.6s .35s ease-out both}
+ @keyframes portraitGold{0%,100%{opacity:0;box-shadow:0 0 0 0 #ffdc8a00}45%{opacity:1;box-shadow:0 0 24px 2px #ffd98a7d}}
+}
+@media(prefers-reduced-motion:reduce){.family-wait .family-photo{opacity:1!important}}
+.dayBlock .functionRail .back .venue-name{line-height:1.25;min-height:38px;font-size:clamp(.93rem,2.4vw,1rem);text-wrap:balance}
+#credit .credit-brand,#credit .credit-contact{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.15rem .9rem}
+#credit .credit-contact{margin-top:.5rem;gap:.2rem 1.15rem}
+#credit a+a:before,#credit .credit-brand a+a:before,#credit .credit-contact a+a:before{content:none;padding:0}
+#credit .credit-contact a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#e5b96b65}
+#credit .credit-brand a{padding:.25rem 0}
 </style>
 
 
@@ -1070,7 +1081,7 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
 <div class="controls">
 <button class="circle" type="button" id="menu" aria-haspopup="dialog" aria-label="Invitation menu"><svg viewBox="0 0 26 26"><path d="M4 7h18M3 13h6m8 0h6M4 19h18m-9-8 2 2-2 2-2-2Z"/></svg></button>
 <button class="circle" type="button" id="sound" aria-label="Play music" aria-pressed="false" title="Play music"><svg><use href="#note"/></svg><span class="music-waves"><i></i><i></i><i></i><i></i></span></button>
-<audio preload="none" loop src="assets/melody.mp3"></audio>
+<audio preload="metadata" autoplay loop src="assets/aaj-sajeya.mp3"></audio>
 </div>
 <dialog id="navigation" class="paper">
 <button type="button" class="close" aria-label="Close menu"><svg><use href="#close"/></svg></button>
@@ -1179,10 +1190,6 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
    <h2 id="venue-title">Aastha Twin City <em>Clubhouse</em></h2>
    <p class="intro" id="address">ATC Club, Baridih<br>Jamshedpur, Jharkhand 831004</p>
    <a class="btn" id="map" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Open clubhouse in Maps</a>
-   <div class="ceremony-map">
-    <span>Anand Karaj · 22 Feb · 9:30 AM</span>
-    <a id="anand-map" href="https://maps.app.goo.gl/YVuSVx6px4jcAeCZ8?g_st=aw" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#pin"/></svg>Shiv Singh Bagan Gurudwara</a>
-   </div>
   </div>
   <div class="atlas">
    <div class="map-frame">
@@ -1238,7 +1245,7 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
 <footer class="wine" id="footer"><svg class="lotus"><use href="#lotus"/></svg><h2>Harsha &amp; Aditya</h2><p>Your presence and blessings will make our daughter’s wedding complete.</p>
 <div class="compliments">
   <h3>With best compliments from</h3>
-  <div class="family-frame"><img src="assets/chaney-family.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Harsha and the Chaney family greeting guests with folded hands under the palace fireworks."></div>
+  <div class="family-frame"><div class="family-photo"><img src="assets/chaney-family.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Harsha and the Chaney family greeting guests with folded hands under the palace fireworks."></div></div>
   <p>Manjeet Singh Chaney<br>Balvinder Kaur<br>Resham Chaney</p>
 </div>
 <a class="link" href="#home">Back to the wedding card</a><button id="restart" class="link">Replay the envelope</button><div id="credit"></div></footer>
@@ -1358,7 +1365,9 @@ window.WEDDING = {
     "show": true,
     "text": "Made with ❤️ by Project Arthouse",
     "site": "https://www.projectarthouse.com",
-    "instagram": "https://www.instagram.com/project.arthouse/"
+    "instagram": "https://www.instagram.com/project.arthouse/",
+    "email": "hello@projectarthouse.com",
+    "whatsapp": "916370388502"
   }
 };
 
@@ -1534,16 +1543,30 @@ for(const d of $$('dialog')){
 }
 menu.querySelectorAll('a').forEach(a=>a.onclick=()=>menu.close());
 const sound=$('#sound');
-sound.onclick=async()=>{
- if(audio.paused){
-  try{audio.volume=.56;await audio.play()}catch{sound.title='Playback unavailable. Tap to retry.'}
- }else audio.pause();
-};
-for(const type of ['play','pause','error'])audio.addEventListener(type,()=>{
- sound.setAttribute('aria-pressed',String(!audio.paused));
- sound.title=audio.paused?'Play music':'Pause music';
+let musicWanted=true;
+function syncMusic(){
+ const playing=!audio.paused&&!audio.ended;
+ sound.setAttribute('aria-pressed',String(playing));
+ sound.title=playing?'Mute music':'Play music';
  sound.setAttribute('aria-label',sound.title);
-});
+}
+function startMusic(){
+ if(!musicWanted||!audio.paused)return;
+ audio.volume=.56;
+ audio.play().then(()=>{if(!musicWanted)audio.pause()}).catch(()=>syncMusic());
+}
+sound.onclick=()=>{
+ if(!audio.paused){musicWanted=false;audio.autoplay=false;audio.pause();syncMusic()}
+ else{musicWanted=true;startMusic()}
+};
+for(const type of ['play','playing','pause','ended','error'])audio.addEventListener(type,syncMusic);
+audio.volume=.56;
+syncMusic();startMusic();
+// Mobile browsers may require a trusted click before audible playback.
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||e.target.closest('#sound'))return;
+ startMusic()
+},true);
 // Guided scrolling is entirely opt-in. Stop at the first sign of manual input.
 let frame=0, last=0, pos=0;
 function pause(){cancelAnimationFrame(frame);frame=0;$('#pause').hidden=true}
@@ -1649,7 +1672,8 @@ function mountDay(group){
   const label=create('small',(day.endsWith('19')?'19 Feb':'22 Feb')+' · '+e.time);
   back.append(closer,create('h3',e.title),label,info);
   if(e.map||venue.map){
-   const venueLink=link(e.venue||'Venue map',e.map||venue.map);
+   const venueLink=link(e.venue||venue.name,e.map||venue.map);
+   venueLink.classList.add("venue-name");
    venueLink.setAttribute('aria-label','Open '+(e.venue||venue.name)+' in Maps for '+e.title);
    back.append(venueLink);
   }
@@ -1888,10 +1912,6 @@ if(!countLive)new IntersectionObserver((es,io)=>{
   ];
  const points=[{label:venue.name,lat:venue.lat,lng:venue.lng,z:17,search:venue.lat+','+venue.lng}];
  linkOut.href=venue.map;
- const temple=events.find(e=>e.id==='anand');
- const templeLink=$('#anand-map');
- templeLink.href=temple.map;
- templeLink.lastChild.textContent=temple.venue;
  $('#directVenue').href=venue.map;
  function directions(origin){
   return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(points[0].search)+'&travelmode=driving';
@@ -1963,7 +1983,13 @@ $('#letter').onsubmit=e=>{
 };
 if(credit.show){
  const a=link(credit.text,credit.site),b=link('Instagram',credit.instagram);
- a.className=b.className='';$('#credit').append(a,b)
+ a.className=b.className='';
+ const brand=create('div','','credit-brand');brand.append(a,b);
+ const contact=create('div','','credit-contact');
+ const mail=create('a',credit.email);mail.href='mailto:'+credit.email;mail.setAttribute('aria-label','Email Project Arthouse');
+ const chat=link('+91 63703 88502','https://wa.me/'+credit.whatsapp);
+ chat.className='';chat.setAttribute('aria-label','WhatsApp Project Arthouse at +91 63703 88502');
+ contact.append(mail,chat);$('#credit').append(brand,contact)
 }
 // Foreground effects share a single animation frame while visible.
 const canvas=$('#dust'),ctx=canvas.getContext('2d');
@@ -2084,6 +2110,7 @@ function seal(){
 let runningGate=[];
 function openEnvelope(){
  if(unseal.disabled)return;
+ startMusic();
  unseal.disabled=true;
  if(still()||!letterCard.animate){finishOpening();return}
  const envEl=$('.envelope'),flap=$('.flap'),coin=$('.coin'),lining=$('.lining');
@@ -2378,7 +2405,37 @@ fx('#charm img','zoom-in');
 fx('.suggestions','fan');
 fx('#letter','unfold');
 fx('#letter > p','wipe',{delay:650});
-fx('footer h2','wipe');fx('.compliments h3','fade',{delay:240});fx('.family-frame','wipe',{delay:160});fx('.compliments p','fade',{delay:300});
+fx('footer h2','wipe');fx('.compliments h3','fade',{delay:240});fx('.compliments p','fade',{delay:300});
+// Reveal the close-up only when the whole photograph is ready to display.
+(()=>{
+ const frame=$('.family-frame'),photo=frame.querySelector('.family-photo'),img=photo.querySelector('img');
+ if(still()||!('IntersectionObserver' in window)||!photo.animate)return;
+ let done=false;
+ const release=()=>{
+  if(done)return;
+  done=true;
+  frame.classList.remove('family-wait');
+ };
+ const watch=new IntersectionObserver(async ([v])=>{
+  if(!v.isIntersecting||done)return;
+  watch.disconnect();
+  // No invisible image if decoding is delayed or fails.
+  if(!img.complete&&img.decode){try{await img.decode()}catch{}}
+  if(done)return;
+  release();
+  if(still())return;
+  frame.classList.add('family-revealed');
+  frame.animate([{opacity:.35,translate:'0 22px',scale:.97},{opacity:1,translate:'0 0',scale:1}],
+    {duration:1250,easing:EASE_OUT});
+  photo.animate([{clipPath:'inset(0 50% 0 50% round 4px)'},{clipPath:'inset(0 0 0 0 round 4px)'}],
+    {duration:1350,delay:100,easing:'cubic-bezier(.24,.74,.22,1)',fill:'backwards'});
+  img.animate([{scale:1.65},{scale:1.48}],
+    {duration:2250,easing:'cubic-bezier(.16,.64,.22,1)'});
+ },{threshold:.16});
+ frame.classList.add('family-wait');watch.observe(frame);
+ img.addEventListener('error',release,{once:true});
+ reduced.addEventListener('change',()=>{if(still()){watch.disconnect();release()}});
+})();
 fx('footer > p','words',{delay:270});
 fx('footer > .link,#restart','fade',{delay:400});
 // Replay the entrances on a return visit, without hiding sections between frames.
