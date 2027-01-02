@@ -15,8 +15,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital@0;1&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=5">
-</head>
+<style>
+#birthday-skeleton{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 38%,#f2d7e6,#ddd1ed 60%,#b7c7ec);opacity:1;transition:opacity .28s ease}
+#birthday-skeleton .ghost-world{width:min(78vw,365px);height:min(77svh,520px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+#birthday-skeleton .ghost-world span{display:block;position:relative;overflow:hidden;background:#b19bc23d;border-radius:9px}
+#birthday-skeleton .ghost-world span:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(110deg,transparent,#fff8,transparent);animation:birthdaySkel 1.4s infinite ease-in-out}
+#birthday-skeleton .ghost-heart{width:42%;height:19%;border-radius:50%!important}#birthday-skeleton .ghost-heading{width:88%;height:34px}#birthday-skeleton .ghost-copy{width:71%;height:12px}#birthday-skeleton .ghost-action{width:60%;height:40px}
+@keyframes birthdaySkel{to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){#birthday-skeleton .ghost-world span:after{animation:none}}
+</style><noscript><style>#birthday-skeleton{display:none}</style></noscript></head>
 <body data-scene="welcome" data-mood="dawn">
+  <div id="birthday-skeleton" role="status" aria-label="Opening your surprise"><div class="ghost-world" aria-hidden="true"><span class="ghost-heart"></span><span class="ghost-heading"></span><span class="ghost-copy"></span><span class="ghost-copy"></span><span class="ghost-action"></span></div></div>
 
   <!-- Shared gradients and icons -->
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -306,7 +314,7 @@
             <button class="btn btn-ghost glass" id="btn-replay" type="button"><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay from the start</button>
             <a class="btn btn-ghost glass" id="btn-reply" hidden target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>Reply to <span data-him>Rohan</span></a>
           </div>
-          <p class="credit">Made with love by <a href="https://www.projectarthouse.com" target="_blank" rel="noopener">Project Arthouse</a><br><a href="https://www.instagram.com/project.arthouse/" target="_blank" rel="noopener">@project.arthouse</a></p>
+          <p class="credit">Made with ❤️ by <a href="https://www.projectarthouse.com" target="_blank" rel="noopener">Project Arthouse</a><br><a href="https://www.instagram.com/project.arthouse/" target="_blank" rel="noopener">Instagram</a></p>
         </div>
       </div>
     </section>
@@ -342,5 +350,6 @@
   <noscript><p class="noscript">This little world needs JavaScript switched on to open.</p></noscript>
   <script src="script.js?v=6" defer></script>
   <script src="/templates/hover-preview.js?v=1" defer></script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const skeleton=document.getElementById('birthday-skeleton');if(skeleton){skeleton.style.opacity='0';setTimeout(()=>skeleton.remove(),300);}});</script>
 </body>
 </html>

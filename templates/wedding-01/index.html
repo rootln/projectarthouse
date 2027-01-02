@@ -1056,7 +1056,13 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
 
 
 <noscript><style>#loader{display:none}body:not(.ready){overflow:auto}#home,#home *{animation-play-state:running!important}</style></noscript>
-</head>
+<style>
+#loader .invite-skeleton{width:min(82vw,410px);height:min(76svh,550px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+#loader .invite-skeleton span{display:block;position:relative;overflow:hidden;background:#f1cb8630;border-radius:8px}
+#loader .invite-skeleton span:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#fff1c854,transparent);transform:translateX(-100%);animation:inviteSkeleton 1.4s infinite ease-in-out}
+#loader .ghost-title{width:84%;height:40px}#loader .ghost-title.short{width:38%;height:15px}#loader .ghost-envelope{width:100%;height:min(42svh,290px);min-height:100px;border-radius:8px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}#loader .ghost-line{width:66%;height:12px}#loader .ghost-line.short{width:38%}
+@keyframes inviteSkeleton{to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){#loader .invite-skeleton span:after{animation:none}}
+</style></head>
 <body class="sealed">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="antique" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
  <feColorMatrix in="SourceGraphic" result="natural" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1"/>
@@ -1077,8 +1083,8 @@ footer .compliments p{font-size:clamp(1.26rem,2vw,1.5rem);line-height:1.46;color
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
 <symbol id="wa" viewBox="0 0 24 24"><path d="M7 20.5 2 22l1.4-5A10 10 0 1 1 7 20.5Z"/><path fill="currentColor" stroke="none" d="M9.4 7c-.4-1-1.7-.8-2-.4-1 1-1.5 2.2-.7 4 1.5 3.6 5 6.6 8.2 6.8 1.7 0 3-1.2 2.9-2.5 0-.6-2.8-2.1-3.2-1.8l-1.2 1.4c-1.7-.5-3.4-2.3-4.1-3.8l1-1.3Z"/></symbol>
 </defs></svg>
-<div id="loader" role="status"><svg class="lotus" aria-hidden="true"><use href="#lotus"/></svg><p class="names">Anaya &amp; Arjun</p><div class="track" aria-hidden="true"><i></i></div><p class="note">Opening your invitation</p></div>
-<script>window.__p=function(f){var l=document.getElementById('loader');if(l)l.style.setProperty('--p',Math.max(.04,Math.min(1,f)).toFixed(3))};__p(.07)</script>
+<div id="loader" role="status" aria-label="Opening your invitation"><div class="invite-skeleton" aria-hidden="true"><span class="ghost-title short"></span><span class="ghost-title"></span><span class="ghost-envelope"></span><span class="ghost-line"></span><span class="ghost-line short"></span></div></div>
+<script>window.__p=function(){};</script>
 <div class="controls">
 <button class="circle" type="button" id="menu" aria-haspopup="dialog" aria-label="Invitation menu"><svg viewBox="0 0 26 26"><path d="M4 7h18M3 13h6m8 0h6M4 19h18m-9-8 2 2-2 2-2-2Z"/></svg></button>
 <button class="circle" type="button" id="sound" hidden aria-label="Play music" aria-pressed="false" title="Play music"><svg><use href="#note"/></svg><span class="music-waves"><i></i><i></i><i></i><i></i></span></button>
@@ -1393,7 +1399,7 @@ function whenReady(fn){if(document.body.classList.contains('ready'))fn();else re
  const loader=$('#loader');
  const paint=['garden','mobile','shagun','gold','arch'].filter(k=>art[k]).map(k=>{const im=new Image();im.src=art[k];return im.decode?im.decode().catch(()=>{}):Promise.resolve()});
  if(document.fonts&&document.fonts.ready)paint.push(document.fonts.ready.catch(()=>{}));
- if(loader)loader.style.setProperty('--p','1');
+ 
  Promise.race([Promise.all(paint),new Promise(r=>setTimeout(r,3000))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{
   document.body.classList.add('ready');
   for(const fn of readyQueue.splice(0)){try{fn()}catch(e){console.error(e)}}
