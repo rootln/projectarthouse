@@ -12,11 +12,11 @@ function showCode(){ $('email-form').hidden=true;$('code-form').hidden=false;$('
 function showEmail(){challenge=null;clearInterval(timer);$('email-form').hidden=false;$('code-form').hidden=true;$('email').focus();say('');}
 function populateCountries(){
   const select=$('country-code');
-  const india=dial.entries.find(x=>x.prefix==='+91');
-  for(const item of [india,...dial.entries.filter(x=>x!==india)]){
-    const option=document.createElement('option');option.value=item.prefix;option.textContent=item.prefix+' · '+item.label;select.append(option);
+  const india=dial.entries.find(x=>x.id==='IN');
+  for(const item of [india,...dial.entries.filter(x=>x!==india),...dial.shared]){
+    const option=document.createElement('option');option.value=item.id;option.textContent=item.flag+' '+item.prefix+' · '+item.label;select.append(option);
   }
-  select.value='+91';
+  select.value='IN';
 }
 function setDetail(id,value){const el=$(id);el.textContent=value||'Not provided';el.classList.toggle('empty',!value);}
 function formattedPhone(value){const parts=dial.split(value);return parts?parts.prefix+' '+parts.national:value;}
@@ -35,7 +35,7 @@ function editProfile(){
   say('');$('profile-view').hidden=true;$('profile-form').hidden=false;
   $('edit-email').textContent=customer.email;$('name').value=customer.name;
   const parts=dial.split(customer.whatsapp);
-  $('country-code').value=parts?.prefix||'+91';$('whatsapp').value=parts?.national||'';
+  $('country-code').value=parts?.region||'IN';$('whatsapp').value=parts?.national||'';
   $('whatsapp').setCustomValidity('');$('name').focus();
   if(customer.whatsapp&&!parts)say('Your saved phone number has an unrecognized country code. Please select the correct country code and re-enter the number.',true);
 }
@@ -57,7 +57,7 @@ $('code-form').addEventListener('submit',async e=>{e.preventDefault();const form
 $('resend').addEventListener('click',async()=>{const b=$('resend');b.disabled=true;say('');try{const d=await api('otp/start',{email});challenge=d.challenge_id;showCode();say('A new code has been sent.');}catch(err){say(err.message,true);cooldown=Date.now()+15000;clearInterval(timer);timer=setInterval(tick,1000);tick();}});
 $('change-email').addEventListener('click',showEmail);
 $('edit-profile').addEventListener('click',editProfile);$('cancel-edit').addEventListener('click',cancelProfile);
-$('whatsapp').addEventListener('input',()=>{const el=$('whatsapp');el.setCustomValidity('');if(el.value.trim().startsWith('+')){const parts=dial.split(el.value);if(parts){$('country-code').value=parts.prefix;el.value=parts.national;}}});
+$('whatsapp').addEventListener('input',()=>{const el=$('whatsapp');el.setCustomValidity('');if(el.value.trim().startsWith('+')){const parts=dial.split(el.value);if(parts){$('country-code').value=parts.region;el.value=parts.national;}}});
 $('country-code').addEventListener('change',()=>$('whatsapp').setCustomValidity(''));
 $('profile-form').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget,phone=$('whatsapp'),whatsapp=dial.combine($('country-code').value,phone.value);
