@@ -41,7 +41,7 @@ function canonical(items){
 async function quote(env,items){
  const result=[];
  for(const x of items){
-  const t=await env.DB.prepare("SELECT t.id,t.title,t.current_version AS version,t.price_paise,t.currency,CAST(json_extract(v.manifest_json,'$.hosting_days') AS INTEGER) AS hosting_days FROM templates t JOIN template_versions v ON v.template_id=t.id AND v.version=t.current_version WHERE t.id=? AND t.status='active'").bind(x.id).first();
+  const t=await env.DB.prepare("SELECT t.id,CASE WHEN t.id='wedding-01' THEN 'Sikh + Hindu Wedding' ELSE t.title END AS title,t.current_version AS version,t.price_paise,t.currency,CAST(json_extract(v.manifest_json,'$.hosting_days') AS INTEGER) AS hosting_days FROM templates t JOIN template_versions v ON v.template_id=t.id AND v.version=t.current_version WHERE t.id=? AND t.status='active'").bind(x.id).first();
   if(!t||t.currency!=='INR'||!Number.isSafeInteger(t.price_paise)||t.price_paise<=0||!Number.isSafeInteger(t.hosting_days)||t.hosting_days<=0)bad('An invitation is no longer available. Review your cart.',409);
   const a=ADDONS.find(a=>a.id===x.addon_id);
   result.push({...t,addon_id:a?.id??null,addon_price_paise:a?.price_paise??0,extra_days:a?.days??0,total_days:t.hosting_days+(a?.days??0),total_paise:t.price_paise+(a?.price_paise??0)});

@@ -1,5 +1,6 @@
+import {weddingTitle,ritualOptions} from './rituals.js';
 import {getCustomer} from './auth.js';
-import {defaults,validate,renderBirthday,renderWedding,birthdayScript} from './invitation-render.js';
+import {defaults,normalize,validate,renderBirthday,renderWedding,birthdayScript} from './invitation-render.js';
 const json=(d,status=200)=>Response.json(d,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer'}});
 const fail=(error,status=400)=>json({error},status);
 const idOk=s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s);
@@ -10,37 +11,67 @@ const owned=(env,customer,item)=>env.DB.prepare(select+joins+' WHERE '+paid+' AN
 const pub=(env,slug)=>env.DB.prepare(select+joins+' WHERE '+paid+" AND v.namespace='invites' AND v.slug=? AND v.status='published' AND datetime(v.expires_at)>CURRENT_TIMESTAMP").bind(slug).first();
 const kindOf=r=>r.template_version===1&&['wedding-01','birthday-01'].includes(r.template_id)?r.template_id.split('-')[0]:null;
 const draft=r=>JSON.parse(r.draft_json);
-const data=r=>({item:r.item,title:r.title,kind:kindOf(r),days:r.days,revision:draft(r).revision,values:draft(r).values,photo:draft(r).photo||null,status:r.expired?'expired':r.status,expires_at:r.expires_at,link:r.slug&&r.status==='published'&&!r.expired?'/invites/test/'+r.slug+'/':null,dirty:r.status==='published'&&r.draft_json!==r.published_json});
+const slotMap=(kind,d)=>d.media&&typeof d.media==='object'?d.media:d.photo?{[kind==='wedding'?'legacy':'memory1']:{id:d.photo,type:'image/jpeg'}}:{};
+const data=r=>({item:r.item,title:kindOf(r)==='wedding'?weddingTitle:r.title,kind:kindOf(r),ritualOptions:kindOf(r)==='wedding'?ritualOptions:undefined,days:r.days,revision:draft(r).revision,values:validate(kindOf(r),draft(r).values),media:slotMap(kindOf(r),draft(r)),photo:draft(r).photo||null,status:r.expired?'expired':r.status,expires_at:r.expires_at,link:r.slug&&r.status==='published'&&!r.expired?'/invites/test/'+r.slug+'/':null,dirty:r.status==='published'&&r.draft_json!==r.published_json});
 const privatePhoto=(item,id)=>'/api/editor/photo?item='+encodeURIComponent(item)+'&id='+encodeURIComponent(id);
-const photoQuery=(env,r,id)=>env.DB.prepare("SELECT object_key,mime_type FROM media WHERE id=? AND invitation_id=? AND status='ready'").bind(id,r.id).first();
+const photoQuery=(env,r,id)=>env.DB.prepare("SELECT object_key,mime_type,size_bytes FROM media WHERE id=? AND invitation_id=? AND status='ready'").bind(id,r.id).first();
 const htmlHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"};
 async function asset(env,request,path){const res=await env.ASSETS.fetch(new Request(new URL(path,request.url),{method:'GET'}));if(!res.ok)throw Error('Template asset unavailable');return res.text();}
 async function render(env,req,r,d,publicView=false){
  const kind=kindOf(r);if(!kind||!d?.values)return fail('Invitation unavailable.',404);
- const v=validate(kind,d.values);let photo=null;
- if(d.photo&&await photoQuery(env,r,d.photo))photo=publicView?'/invites/test/'+r.slug+'/photo/'+d.photo:privatePhoto(r.item,d.photo);
+ const v=validate(kind,d.values),media={};
+ for(const [slot,ref] of Object.entries(slotMap(kind,d))){const m=await photoQuery(env,r,ref.id);if(m)media[slot]={type:m.mime_type,url:publicView?'/invites/test/'+r.slug+'/photo/'+ref.id:privatePhoto(r.item,ref.id)};}
  const source=await asset(env,req,'/templates/'+kind+'-01/');
- const html=kind==='wedding'?renderWedding(source,v,photo):renderBirthday(source,v,photo);
+ const html=kind==='wedding'?renderWedding(source,v,media):renderBirthday(source,v,media);
  return new Response(html,{headers:htmlHeaders});
 }
-async function readPhoto(env,r,id){
- if(!idOk(id))return fail('Photo unavailable.',404);const m=await photoQuery(env,r,id);if(!m)return fail('Photo unavailable.',404);
- const obj=await env.MEDIA.get(m.object_key);if(!obj)return fail('Photo unavailable.',404);
- return new Response(obj.body,{headers:{'Content-Type':m.mime_type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; sandbox"}});
+const MIME={
+ 'image/jpeg':5,'image/png':5,'image/webp':5,
+ 'video/mp4':20,'video/webm':20,
+ 'audio/mpeg':10,'audio/mp4':10,'audio/wav':10,'audio/ogg':10
+};
+function accepts(kind,slot,type){
+ if(kind==='wedding')return ['bride','groom','legacy'].includes(slot)&&type.startsWith('image/');
+ return /^memory[1-5]$/.test(slot)?type.startsWith('image/')||type.startsWith('video/'):slot==='song'&&type.startsWith('audio/');
+}
+async function checkedMedia(env,r,kind,input){
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length>6)throw Error('Invalid media selection.');
+ const out={};for(const [slot,ref] of Object.entries(input)){
+  const id=typeof ref==='string'?ref:ref?.id;
+  if(!idOk(id))throw Error('Invalid media selection.');
+  const m=await photoQuery(env,r,id);
+  if(!m||!accepts(kind,slot,m.mime_type)||!MIME[m.mime_type])throw Error('A selected file is unavailable or has the wrong format.');
+  out[slot]={id,type:m.mime_type};
+ }return out;
+}
+async function readPhoto(env,r,id,req){
+ if(!idOk(id))return fail('Media unavailable.',404);const m=await photoQuery(env,r,id);if(!m||!MIME[m.mime_type])return fail('Media unavailable.',404);
+ const total=m.size_bytes,h=req.headers.get('Range');let range=null;
+ if(h){
+  const q=/^bytes=(\d*)-(\d*)$/.exec(h);if(!q||(!q[1]&&!q[2]))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+total}});
+  let start=q[1]?Number(q[1]):Math.max(0,total-Number(q[2])),end=q[1]&&q[2]?Math.min(total-1,Number(q[2])):total-1;
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=total)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+total}});
+  range={offset:start,length:end-start+1};
+ }
+ const obj=await env.MEDIA.get(m.object_key,range?{range}:undefined);if(!obj)return fail('Media unavailable.',404);
+ const headers={'Content-Type':m.mime_type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; sandbox",'Accept-Ranges':'bytes','Content-Length':String(range?.length||total)};
+ if(range)headers['Content-Range']='bytes '+range.offset+'-'+(range.offset+range.length-1)+'/'+total;
+ return new Response(obj.body,{status:range?206:200,headers});
 }
 async function upload(req,env,r){
- const max=5*1024*1024, type=req.headers.get('Content-Type'),len=req.headers.has('Content-Length')?Number(req.headers.get('Content-Length')):null;
- if(!['image/jpeg','image/png','image/webp'].includes(type)||(len!==null&&(!Number.isFinite(len)||len<12||len>max))||!req.body)return fail('Choose a JPEG, PNG or WebP photo under 5 MB.');
- const reader=req.body.getReader(),chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return fail('Photo is too large.');}chunks.push(value);}
+ const type=req.headers.get('Content-Type'),slot=new URL(req.url).searchParams.get('slot')|| (kindOf(r)==='wedding'?'legacy':'memory1'),max=(MIME[type]||0)*1024*1024,len=req.headers.has('Content-Length')?Number(req.headers.get('Content-Length')):null;
+ if(!max||!accepts(kindOf(r),slot,type)||(len!==null&&(!Number.isFinite(len)||len<12||len>max))||!req.body)return fail('Choose a supported file within the size limit.');
+ const reader=req.body.getReader(),chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return fail('File is too large.');}chunks.push(value);}
  let bytes=new Uint8Array(size),off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}
- if(bytes.length<12)return fail('Photo file is too short.');
+ if(bytes.length<12)return fail('File is too short.');
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
- if(!(type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255||type==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||type==='image/webp'&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'))return fail('Photo file format does not match.');
- const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM media WHERE invitation_id=?").bind(r.id).first();if(count.n>=20)return fail('Photo upload limit reached for this test invitation.',429);
+ const valid=type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255||type==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||type==='image/webp'&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'||(type==='video/mp4'||type==='audio/mp4')&&ascii(4,8)==='ftyp'||type==='video/webm'&&[0x1a,0x45,0xdf,0xa3].every((v,i)=>bytes[i]===v)||type==='audio/mpeg'&&(ascii(0,3)==='ID3'||bytes[0]===255&&(bytes[1]&0xe0)===0xe0)||type==='audio/wav'&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WAVE'||type==='audio/ogg'&&ascii(0,4)==='OggS';
+ if(!valid)return fail('The file does not match its selected format.');
+ const count=await env.DB.prepare("SELECT COUNT(*) AS n,COALESCE(SUM(size_bytes),0) AS used FROM media WHERE invitation_id=?").bind(r.id).first();if(count.n>=30||count.used+bytes.length>120*1024*1024)return fail('Media upload allowance reached for this test invitation.',429);
  const id=crypto.randomUUID(),key='test-invitations/'+r.id+'/'+id;
  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:type}});
  try{await env.DB.prepare("INSERT INTO media(id,invitation_id,object_key,mime_type,size_bytes,status) VALUES(?,?,?,?,?,'ready')").bind(id,r.id,key,type,bytes.length).run();}catch(e){await env.MEDIA.delete(key);throw e;}
- return json({id});
+ return json({id,type});
 }
 export async function handleEditor(req,env){
  const u=new URL(req.url),p=u.pathname;
@@ -50,7 +81,7 @@ export async function handleEditor(req,env){
    if(req.method!=='GET')return fail('Method not allowed.',405);
    const m=/^\/invites\/test\/([a-z0-9-]{3,80})\/(?:photo\/([a-zA-Z0-9-]+))?$/.exec(p);if(!m)return fail('Invitation not found.',404);
    const r=await pub(env,m[1]);if(!r)return fail('This invitation is not published or has expired.',404);
-   const d=JSON.parse(r.published_json);if(m[2])return d.photo===m[2]?readPhoto(env,r,m[2]):fail('Photo unavailable.',404);
+   const d=JSON.parse(r.published_json);if(m[2])return Object.values(slotMap(kindOf(r),d)).some(ref=>ref.id===m[2])?readPhoto(env,r,m[2],req):fail('Media unavailable.',404);
    return await render(env,req,r,d,true);
   }
   if(p==='/api/editor/birthday-script'&&req.method==='GET')return new Response(birthdayScript(await asset(env,req,'/templates/birthday-01/script.js')),{headers:{'Content-Type':'application/javascript','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -65,7 +96,7 @@ export async function handleEditor(req,env){
   }
   if(!r.id)return fail('Open this invitation first.',404);
   if(p==='/api/editor/preview'&&isGet)return await render(env,req,r,draft(r));
-  if(p==='/api/editor/photo'&&isGet)return await readPhoto(env,r,u.searchParams.get('id'));
+  if(p==='/api/editor/photo'&&isGet)return await readPhoto(env,r,u.searchParams.get('id'),req);
   if(isGet)return fail('Method not allowed.',405);
   if(r.expired)return fail('Hosting has expired. This test invitation cannot be republished.',409);
   if(p==='/api/editor/upload')return await upload(req,env,r);
@@ -74,13 +105,13 @@ export async function handleEditor(req,env){
    return json(data(await owned(env,c.id,item)));
   }
   if(!['/api/editor/save','/api/editor/publish'].includes(p))return fail('Not found.',404);
-  const raw=await req.text();if(raw.length>16000)return fail('Invitation details are too long.');
+  const raw=await req.text();if(raw.length>22000)return fail('Invitation details are too long.');
   let input;try{input=JSON.parse(raw);}catch{return fail('Invalid request.');}
   if(!input||input.revision!==draft(r).revision)return fail('This invitation changed in another tab. Reload before editing.',409);
   if(p.endsWith('/save')){
    let values;try{values=validate(kind,input.values);}catch(e){return fail(e.message);}
-   const photo=input.photo??null;if(photo&&(!idOk(photo)||!await photoQuery(env,r,photo)))return fail('Photo does not belong to this invitation.');
-   const newDraft=JSON.stringify({revision:crypto.randomUUID(),values,photo});
+   let media;try{media=await checkedMedia(env,r,kind,input.media??(input.photo?{[kind==='wedding'?'legacy':'memory1']:{id:input.photo}}:{}));}catch(e){return fail(e.message);}
+   const newDraft=JSON.stringify({revision:crypto.randomUUID(),values,media,photo:media.legacy?.id||media.memory1?.id||null});
    const q=await env.DB.prepare("UPDATE invitations SET draft_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND draft_json=?").bind(newDraft,r.id,r.draft_json).run();
    if(!q.meta.changes)return fail('Invitation changed in another tab. Reload.',409);
   }else{

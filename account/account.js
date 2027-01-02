@@ -23,6 +23,7 @@ function formattedPhone(value){const parts=dial.split(value);return parts?parts.
 function initials(value){return (value||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase()||'A';}
 function renderProfile(){
   profile.hidden=false;
+  if(!customer.profile_complete){editProfile(true);return;}
   const next=$('profile-next');next.href='/dashboard/';next.firstChild.textContent='My invitations ';
   try{if(sessionStorage.getItem('arthouse.return-checkout')==='1'){next.href='/checkout/';next.firstChild.textContent='Continue to checkout ';}}catch{}
   $('profile-form').hidden=true;$('profile-view').hidden=false;
@@ -33,8 +34,10 @@ function renderProfile(){
   $('incomplete-note').hidden=customer.profile_complete;
   $('edit-profile').lastChild.textContent=customer.profile_complete?' Edit profile':' Complete profile';
 }
-function editProfile(){
+function editProfile(required=false){
+  required=required===true||!customer.profile_complete;profile.hidden=false;
   say('');$('profile-view').hidden=true;$('profile-form').hidden=false;
+  $('profile-form-title').textContent=required?'Complete your profile':'Edit profile';$('cancel-edit').hidden=required;$('onboarding-logout').hidden=!required;$('required-profile-note').hidden=!required;$('profile-save').textContent=required?'Save and continue':'Save changes';
   $('edit-email').textContent=customer.email;$('name').value=customer.name;
   const parts=dial.split(customer.whatsapp);
   $('country-code').value=parts?.region||'IN';$('whatsapp').value=parts?.national||'';
@@ -47,7 +50,8 @@ async function load(){
   try{
     const d=await api('me');customer=d.customer;
     if(customer){
-      try{if(sessionStorage.getItem('arthouse.return-dashboard')==='1'&&sessionStorage.getItem('arthouse.return-checkout')!=='1'){sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/dashboard/');return;}}catch{}
+      try{if(customer.profile_complete&&sessionStorage.getItem('arthouse.return-checkout')==='1'){sessionStorage.removeItem('arthouse.return-checkout');sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/checkout/');return;}}catch{}
+      try{if(customer.profile_complete&&sessionStorage.getItem('arthouse.return-dashboard')==='1'&&sessionStorage.getItem('arthouse.return-checkout')!=='1'){sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/dashboard/');return;}}catch{}
       renderProfile();
     }
     else{auth.hidden=false;$('google').hidden=!d.methods.google;$('separator').hidden=!(d.methods.google&&d.methods.email);$('email-form').hidden=!d.methods.email;$('code-form').hidden=true;if(!d.methods.google&&!d.methods.email)say('Sign-in is temporarily unavailable.',true);}
@@ -68,10 +72,11 @@ $('profile-form').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget,phone=$('whatsapp'),whatsapp=dial.combine($('country-code').value,phone.value);
   if(!whatsapp){phone.setCustomValidity('Enter a valid phone number without the country code (8–15 digits including the code).');phone.reportValidity();return;}
   const data={name:$('name').value,whatsapp};busy(form,true);say('');
-  try{const d=await api('profile',data);customer=d.customer;renderProfile();say('Profile saved.');$('edit-profile').focus();}
+  try{const d=await api('profile',data);customer=d.customer;if(customer.profile_complete){try{if(sessionStorage.getItem('arthouse.return-checkout')==='1'){sessionStorage.removeItem('arthouse.return-checkout');sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/checkout/');return;}if(sessionStorage.getItem('arthouse.return-dashboard')==='1'){sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/dashboard/');return;}}catch{}}renderProfile();say('Profile saved.');$('edit-profile').focus();}
   catch(err){say(err.message,true);}finally{busy(form,false);}
 });
 $('logout').addEventListener('click',async()=>{const b=$('logout');b.disabled=true;try{await api('logout',{});skeleton();location.replace('/account/');}catch(e){say(e.message,true);b.disabled=false;}});
+$('onboarding-logout').addEventListener('click',async()=>{try{await api('logout',{});skeleton();location.replace('/account/');}catch(e){say(e.message,true);}});
 $('google').addEventListener('click',e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){say('');skeleton();}});
 window.addEventListener('pageshow',e=>{if(e.persisted){say('');load();}});
 $('retry').addEventListener('click',()=>{say('');load();});

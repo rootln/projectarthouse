@@ -15,7 +15,7 @@ async function api(path,data){
 }
 function paid(order){
  const cart=store.read();for(const i of order.items||[])if(cart.has(i.id)&&cart.get(i.id)===(i.addon_id??null))cart.delete(i.id);store.save(cart);
- persist(null);active=null;message('');action('Test payment confirmed','Your order '+order.order_id+' is marked paid in test mode. No real money was charged. Customisation and publishing are not yet available.','My invitations','/dashboard/');
+ persist(null);active=null;message('');action('Test payment confirmed','Your order '+order.order_id+' is marked paid in test mode. No real money was charged. Open My invitations to personalise and publish it.','My invitations','/dashboard/');
 }
 function pending(order){active=order;persist({...read(),order_id:order.order_id});$('refresh').hidden=false;$('pay').disabled=true;message('Payment is awaiting confirmation. Check its status before starting another payment.');}
 async function check(){
@@ -32,7 +32,7 @@ async function load(){
  try{
   if(saved?.order_id){try{const o=await api('status?order_id='+encodeURIComponent(saved.order_id));if(o.status==='paid'){paid(o);return;}if(saved.awaiting){active=o;action('Payment confirmation pending','Check your payment status before trying again.');$('action-link').hidden=true;const button=document.createElement('button');button.className='primary';button.textContent='Check payment status';button.addEventListener('click',check);$('action').append(button);return;}}catch(e){if(e.status===401)throw e;if(e.status===404)persist(null);else throw e;}}
   if(!items.length){action('Your cart is empty','Choose an invitation to get started.','Browse templates','/templates/');return;}
-  quote=await api('quote',{items});render();
+  quote=await api('quote',{items});if(!quote.customer.profile_complete){returnToCheckout();location.replace('/account/');return;}render();
  }catch(e){if(e.status===401){returnToCheckout();action('Sign in to continue','Sign in with Google or an email verification code. Your cart will stay saved.','Sign in','/account/');}else action('Checkout unavailable',e.message,'Return to cart','/templates/?cart=1');}
 }
 function script(){return new Promise((resolve,reject)=>{if(window.Razorpay)return resolve();const tag=document.createElement('script');tag.src='https://checkout.razorpay.com/v1/checkout.js';tag.onload=()=>window.Razorpay?resolve():reject(Error('Checkout could not load.'));tag.onerror=()=>{tag.remove();reject(Error('Checkout could not load. Please try again.'));};document.head.append(tag);});}
