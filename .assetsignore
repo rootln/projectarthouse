@@ -1,0 +1,8 @@
+# Do not serve backend code or deployment metadata as static assets.
+backend/
+wrangler.jsonc
+.github/
+.git/
+.gitignore
+.assetsignore
+**/.DS_Store
