@@ -4,6 +4,12 @@
   "compatibility_date": "2027-01-02",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "www.projectarthouse.com",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./.cloudflare-output",
     "binding": "ASSETS",
