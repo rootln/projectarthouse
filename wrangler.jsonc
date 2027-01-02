@@ -15,7 +15,8 @@
     {
       "binding": "DB",
       "database_name": "arthouse-db",
-      "database_id": "23f95591-88f4-4b64-bf6b-f865ad1eada4"
+      "database_id": "23f95591-88f4-4b64-bf6b-f865ad1eada4",
+      "migrations_dir": "backend/migrations"
     }
   ],
   "r2_buckets": [
