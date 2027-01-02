@@ -35,7 +35,7 @@ export default {
       if (request.method !== "GET") return reply({ error: "Method not allowed" }, 405);
       try {
         const { results } = await env.DB.prepare(`
-SELECT t.id, t.slug, t.title, t.summary, t.category, t.price_paise,
+SELECT t.id, t.slug, CASE WHEN t.id='wedding-01' THEN 'Sikh + Hindu Wedding' ELSE t.title END AS title, t.summary, t.category, t.price_paise,
        t.currency, t.thumbnail_path, t.preview_path, t.current_version AS version,
        CAST(json_extract(v.manifest_json, '$.hosting_days') AS INTEGER) AS hosting_days
 FROM templates AS t

@@ -9,7 +9,7 @@
 <link rel="icon" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
 <link rel="stylesheet" href="/account/account.css?v=3">
 <script src="/account/country-codes.js?v=2" defer></script>
-<script src="/account/account.js?v=5" defer></script>
+<script src="/account/account.js?v=6" defer></script>
 <script src="/account/artwork.js?v=1" defer></script>
 </head>
 <body>
@@ -56,12 +56,12 @@
 <div class="profile-actions"><a id="profile-next" class="action primary" href="/dashboard/">My invitations <span aria-hidden="true">→</span></a><a class="action secondary" href="/templates/">Browse templates</a><button id="logout" type="button" class="link signout">Sign out</button></div>
 </div>
 <form id="profile-form" hidden>
-<div class="profile-heading"><h2>Edit profile</h2><button id="cancel-edit" class="link" type="button">Cancel</button></div>
-<div class="verified-line"><span>Verified email</span><strong id="edit-email"></strong></div>
+<div class="profile-heading"><h2 id="profile-form-title">Edit profile</h2><button id="cancel-edit" class="link" type="button">Cancel</button></div>
+<p id="required-profile-note" class="hint" hidden>One last step. Add your name and WhatsApp number so we can prepare your order and deliver your invitation.</p><div class="verified-line"><span>Verified email</span><strong id="edit-email"></strong></div>
 <label for="name">Your name</label><input id="name" required maxlength="100" autocomplete="name" placeholder="Full name">
 <div class="phone-fields"><div><label for="country-code">Country code</label><select id="country-code" required autocomplete="tel-country-code"></select></div><div><label for="whatsapp">WhatsApp number</label><input id="whatsapp" required type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" maxlength="24"></div></div>
 <p class="hint">Choose your country code, then enter your number without it. This number is not verified yet.</p>
-<button class="action primary" type="submit" data-busy="Saving profile…">Save changes</button>
+<button id="profile-save" class="action primary" type="submit" data-busy="Saving profile…">Save changes</button><button id="onboarding-logout" type="button" class="link signout" hidden>Sign out</button>
 </form>
 </div>
 <p id="message" role="status" aria-live="polite" hidden></p><button id="retry" type="button" class="action secondary" hidden>Try again</button>
