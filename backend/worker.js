@@ -28,7 +28,8 @@ export default {
       try {
         const { results } = await env.DB.prepare(`
 SELECT t.id, t.slug, t.title, t.summary, t.category, t.price_paise,
-       t.currency, t.thumbnail_path, t.preview_path, t.current_version AS version
+       t.currency, t.thumbnail_path, t.preview_path, t.current_version AS version,
+       CAST(json_extract(v.manifest_json, '$.hosting_days') AS INTEGER) AS hosting_days
 FROM templates AS t
 JOIN template_versions AS v ON v.template_id = t.id AND v.version = t.current_version
 WHERE t.status = 'active'

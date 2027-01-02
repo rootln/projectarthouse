@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7f2">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Invitation templates | Project Arthouse</title>
+  <meta name="description" content="Explore interactive wedding and birthday invitation websites.">
+  <link rel="stylesheet" href="/templates/marketplace.css">
+  <script src="/templates/marketplace.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Project Arthouse home">project<span>arthouse.</span></a>
+      <a class="nav-home" href="/">Studio</a>
+      <button class="cart-toggle" id="open-cart" type="button" aria-haspopup="dialog">Cart <span id="cart-count" aria-label="0 items">0</span></button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">Digital invitations</p>
+        <h1>Make their day<br> <em>unforgettable.</em></h1>
+        <p>Choose a little world for your big moment. Preview the experience before you personalize it.</p>
+      </div>
+      <div class="intro-aside">
+        <a href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section id="collection" aria-labelledby="collection-heading">
+      <div class="section-head">
+        <h2 id="collection-heading">Find your invitation</h2>
+        <label class="search"><span class="sr-only">Search templates</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search templates" autocomplete="off"></label>
+      </div>
+      <div class="filters" aria-label="Filter by occasion">
+        <button class="filter selected" data-category="all" aria-pressed="true">All occasions</button>
+        <button class="filter" data-category="wedding" aria-pressed="false">Wedding</button>
+        <button class="filter" data-category="birthday" aria-pressed="false">Birthday</button>
+        <button class="filter" data-category="engagement" aria-pressed="false">Engagement</button>
+        <button class="filter" data-category="anniversary" aria-pressed="false">Anniversary</button>
+        <button class="filter" data-category="other" aria-pressed="false">Other</button>
+      </div>
+      <p class="results" id="results" aria-live="polite">Loading collection…</p>
+      <div id="catalogue" class="catalogue" aria-busy="true"></div>
+      <div id="notice" class="notice" hidden></div>
+      <noscript>Enable JavaScript to view the invitation catalogue.</noscript>
+    </section>
+    <section class="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">From a template to yours.</h2>
+      <div><h3>Choose a design</h3><p>Explore the live invitation and find your favorite.</p></div>
+      <div><h3>Make it personal</h3><p>After purchase, add your own details, photos and music you have permission to use.</p></div>
+      <div><h3>Share your link</h3><p>Publish your invitation for guests to open from any device.</p></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="/">project<span>arthouse.</span></a><a href="mailto:hello@projectarthouse.com">Get in touch</a></div></footer>
+  <dialog class="cart" id="cart" aria-labelledby="cart-title">
+    <div class="cart-header"><h2 id="cart-title">Your cart</h2><button class="close" id="close-cart" type="button" aria-label="Close cart">×</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><button class="primary checkout" type="button" disabled>Checkout not yet available</button><p>Payments and personalization are being set up. No payment will be taken.</p></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
