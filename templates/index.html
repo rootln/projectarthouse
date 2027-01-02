@@ -8,13 +8,13 @@
   <title>Invitation templates | Project Arthouse</title>
   <meta name="description" content="Explore interactive wedding and birthday invitation websites.">
   <link rel="icon" type="image/png" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
-  <link rel="stylesheet" href="/templates/marketplace.css?v=2">
-  <script src="/templates/marketplace.js?v=2" defer></script>
+  <link rel="stylesheet" href="/templates/marketplace.css?v=3">
+  <script src="/templates/marketplace.js?v=3" defer></script>
 </head>
 <body>
   <header class="header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label="Project Arthouse home"><img class="brand-symbol" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/3_ojtlia.png" alt="" width="30" height="30"><img class="brand-word" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_crop,g_south,w_2069,h_300/e_trim/c_limit,h_64/f_auto,q_auto/v1791463140/4_j06lhd.png" alt="Project Arthouse" width="139" height="13"></a>
+      <a class="brand" href="/" aria-label="Project Arthouse home"><img class="brand-symbol" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/2_wvbiuf.png" alt="" width="30" height="30"><img class="brand-word" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_crop,g_south,w_2063,h_300/e_trim/c_limit,h_64/f_auto,q_auto/v1791463140/1_w5sbbf.png" alt="Project Arthouse" width="139" height="13"></a>
       <a class="nav-home" href="/">Studio</a>
       <button class="cart-toggle" id="open-cart" type="button" aria-haspopup="dialog">Cart <span id="cart-count" aria-label="0 items">0</span></button>
     </div>
@@ -24,7 +24,7 @@
       <div class="intro-copy">
         <p class="eyebrow">Digital invitations</p>
         <h1>Make their day<br> <em>unforgettable.</em></h1>
-        <p>Choose a little world for your big moment. Preview the experience before you personalize it.</p>
+        <p>Choose a little world for your big moment. Hover over a design to see it come to life, or open it to explore the full experience.</p>
       </div>
       <div class="intro-aside">
         <a href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
@@ -55,28 +55,11 @@
       <div><h3>Share your link</h3><p>Publish your invitation for guests to open from any device.</p></div>
     </section>
   </main>
-  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Project Arthouse home"><img class="brand-symbol" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/3_ojtlia.png" alt="" width="30" height="30"><img class="brand-word" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_crop,g_south,w_2069,h_300/e_trim/c_limit,h_64/f_auto,q_auto/v1791463140/4_j06lhd.png" alt="Project Arthouse" width="139" height="13"></a><a href="mailto:hello@projectarthouse.com">Get in touch</a></div></footer>
+  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Project Arthouse home"><img class="brand-symbol" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/2_wvbiuf.png" alt="" width="30" height="30"><img class="brand-word" src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_crop,g_south,w_2063,h_300/e_trim/c_limit,h_64/f_auto,q_auto/v1791463140/1_w5sbbf.png" alt="Project Arthouse" width="139" height="13"></a><a href="mailto:hello@projectarthouse.com">Get in touch</a></div></footer>
   <dialog class="cart" id="cart" aria-labelledby="cart-title">
     <div class="cart-header"><h2 id="cart-title">Your cart</h2><button class="close" id="close-cart" type="button" aria-label="Close cart">×</button></div>
     <div id="cart-items" class="cart-items"></div>
     <div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><button class="primary checkout" type="button" disabled>Checkout not yet available</button><p>Payments and personalization are being set up. No payment will be taken.</p></div>
-  </dialog>
-  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
-    <div class="preview-header">
-      <div class="preview-heading"><h2 id="preview-title">Live preview</h2><p id="preview-detail"></p></div>
-      <button class="close" id="preview-close" type="button" aria-label="Close live preview">×</button>
-    </div>
-    <div class="preview-toolbar">
-      <div class="preview-modes" role="group" aria-label="Preview screen size">
-        <button type="button" id="preview-mobile" aria-pressed="true">Mobile</button>
-        <button type="button" id="preview-desktop" aria-pressed="false">Desktop</button>
-      </div>
-      <a id="preview-full" class="preview-full" target="_blank" rel="noopener">Open full page ↗</a>
-    </div>
-    <div class="preview-stage" id="preview-stage" data-mode="mobile">
-      <div class="preview-window" id="preview-window"><p class="preview-loading" id="preview-loading" role="status">Loading live preview…</p><div id="preview-frame-host"></div></div>
-    </div>
-    <div class="preview-bottom"><span>Interactive sample</span><button class="primary" id="preview-add" type="button">Add to cart</button></div>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>

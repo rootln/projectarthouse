@@ -3,6 +3,7 @@
    Everything you might want to change lives in CONFIG below.
    ============================================================= */
 
+const CATALOGUE_HOVER = new URLSearchParams(location.search).get('catalogue-preview') === 'hover';
 const CONFIG = {
   herName: 'Maya',
   fromName: 'Rohan',
@@ -139,7 +140,7 @@ const CONFIG = {
 
   const Sound = (() => {
     let ctx = null, master, music, sfxBus, noiseBuf, bus = null;
-    let timer = 0, loopStart = 0, loopN = 0, muted = false, fileAudio = null, grand = false, started = false, lastBoom = 0, lastKey = 0;
+    let timer = 0, loopStart = 0, loopN = 0, muted = CATALOGUE_HOVER, fileAudio = null, grand = false, started = false, lastBoom = 0, lastKey = 0;
     const BPM = 84, BEAT = 60 / BPM, LOOP = 24 * BEAT;
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -184,6 +185,7 @@ const CONFIG = {
     }
 
     function ensure() {
+      if (CATALOGUE_HOVER) return null;
       if (ctx) return ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -379,10 +381,10 @@ const CONFIG = {
     }
 
     function setMuted(m) {
-      muted = m;
+      muted = CATALOGUE_HOVER || m;
       if (ctx) {
         master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(m ? 0 : .95, ctx.currentTime, .08);
+        master.gain.setTargetAtTime(muted ? 0 : .95, ctx.currentTime, .08);
       }
     }
 
