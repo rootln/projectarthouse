@@ -45,7 +45,7 @@ async function pay(){
   let o;try{o=await api('create',{items,request_id,expected_total_paise:quote.total_paise});}catch(e){if(e.status===409)persist(null);throw e;}
   if(o.status==='paid'){paid(o);return;}
   active=o;persist({...read(),order_id:o.order_id});
-  const checkout=new window.Razorpay({key:o.key_id,amount:o.total_paise,currency:o.currency,order_id:o.provider_order_id,name:'Project Arthouse',description:'Invitation checkout (test)',prefill:{name:quote.customer.name,email:quote.customer.email,contact:quote.customer.whatsapp},theme:{color:'#314a37'},handler:async result=>{
+  const checkout=new window.Razorpay({key:o.key_id,amount:o.total_paise,currency:o.currency,order_id:o.provider_order_id,name:'Project Arthouse',description:'Invitation checkout (test)',prefill:{name:quote.customer.name,email:quote.customer.email,contact:quote.customer.whatsapp},theme:{color:'#F5B23C'},handler:async result=>{
    persist({...read(),awaiting:true});message('Verifying your payment…');
    try{const verified=await api('verify',{order_id:o.order_id,razorpay_order_id:result.razorpay_order_id,razorpay_payment_id:result.razorpay_payment_id,razorpay_signature:result.razorpay_signature});if(verified.status==='paid')paid(verified);else pending(verified);}catch(e){pending(o);message('Payment confirmation is pending. Please check status before retrying.');}
   },modal:{ondismiss:()=>{busy=false;if(!read()?.awaiting){$('pay').disabled=false;message('Checkout closed. Your cart is saved.');}}}});
@@ -55,3 +55,4 @@ async function pay(){
 }
 $('pay').addEventListener('click',pay);$('refresh').addEventListener('click',check);$('edit-details').addEventListener('click',returnToCheckout);load();
 })();
+
