@@ -7,15 +7,19 @@
 <meta name="theme-color" content="#f7f5ee">
 <title>Your account | Project Arthouse</title>
 <link rel="icon" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
-<link rel="stylesheet" href="/account/account.css?v=2">
-<script src="/account/country-codes.js?v=1" defer></script>
-<script src="/account/account.js?v=2" defer></script>
+<link rel="stylesheet" href="/account/account.css?v=3">
+<script src="/account/country-codes.js?v=2" defer></script>
+<script src="/account/account.js?v=3" defer></script>
+<script src="/account/artwork.js?v=1" defer></script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="/templates/" aria-label="Project Arthouse templates"><img src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/2_wvbiuf.png" width="34" height="34" alt=""><span>ARTHOUSE</span></a><a class="back" href="/templates/">← All templates</a></header>
 <main>
 <div class="account-shell">
-<div class="artwork" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="paper paper-back"></div><div class="paper paper-front"><div class="paper-border"><span class="paper-arch"></span><span class="paper-flower">✳</span><span class="paper-line"></span><span class="paper-line short"></span></div></div><div class="art-star star-one">✦</div><div class="art-star star-two">✧</div><div class="art-star star-three">✦</div></div>
+<aside class="artwork" aria-label="Invitation artwork">
+<div class="artwork-layers" aria-hidden="true"><img id="artwork-a" alt="" decoding="async"><img id="artwork-b" alt="" decoding="async"></div>
+<button id="next-artwork" class="artwork-next" type="button" aria-label="Show another artwork" title="Show another artwork"><span aria-hidden="true">↻</span></button>
+</aside>
 <section class="panel" aria-label="Your account">
 <div id="loading" class="loading-layout" role="status" aria-label="Loading account">
  <div class="skeleton sk-kicker"></div><div class="skeleton sk-title"></div><div class="skeleton sk-copy"></div><div class="skeleton sk-copy shorter"></div>
