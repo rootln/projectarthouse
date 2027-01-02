@@ -1,7 +1,7 @@
 import { handleAuth } from './auth.js';
 import { handleEditor } from './editor.js';
 import { handleDashboard } from './dashboard.js';
-import { handleCheckout, hostingAddons } from './checkout.js';
+import { handleCheckout, hostingAddons, checkoutAvailability } from './checkout.js';
 // Cloudflare backend bootstrap. No customer data or credentials are exposed.
 const reply = (data, status = 200) =>
   Response.json(data, {
@@ -22,10 +22,10 @@ export default {
       env = { ...env, APP_ORIGIN: url.origin };
     }
     const path = url.pathname;
-    if (path.startsWith("/api/editor/") || path.startsWith("/invites/test/")) return handleEditor(request, env);
+    if (path.startsWith("/api/editor/") || (path.startsWith("/invites/test/") || path.startsWith("/invites/live/"))) return handleEditor(request, env);
     if (path === "/api/dashboard") return handleDashboard(request, env);
     if (path.startsWith("/api/auth/")) return handleAuth(request, env, ctx);
-    if (path.startsWith("/api/checkout/") || path === "/api/payments/webhook") return handleCheckout(request, env);
+    if (path.startsWith("/api/checkout/") || (path === "/api/payments/webhook" || path === "/api/payments/live-webhook")) return handleCheckout(request, env);
     if (path === "/api/health") {
       if (request.method !== "GET") return reply({ error: "Method not allowed" }, 405);
       const [db, media] = await Promise.allSettled([
@@ -46,11 +46,11 @@ SELECT t.id, t.slug, CASE WHEN t.id='wedding-01' THEN 'Sikh + Hindu Wedding' ELS
        CAST(json_extract(v.manifest_json, '$.hosting_days') AS INTEGER) AS hosting_days
 FROM templates AS t
 JOIN template_versions AS v ON v.template_id = t.id AND v.version = t.current_version
-WHERE t.status = 'active'
+WHERE t.status = 'active' AND t.current_version=1 AND t.id IN ('wedding-01','birthday-01')
 ORDER BY t.category, t.title, t.id
 LIMIT 100
         `).all();
-        return reply({ templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' }, hosting_addons: hostingAddons });
+        return reply({ ...checkoutAvailability(env), templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' }, hosting_addons: hostingAddons });
       } catch {
         return reply({ error: "Catalogue temporarily unavailable" }, 503);
       }
@@ -60,3 +60,4 @@ LIMIT 100
     return env.ASSETS.fetch(request);
   }
 };
+

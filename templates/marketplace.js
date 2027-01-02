@@ -101,10 +101,11 @@
   document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{category=btn.dataset.category;document.querySelectorAll('.filter').forEach(b=>{b.classList.toggle('selected',b===btn);b.setAttribute('aria-pressed',String(b===btn));});if(loaded)render();}));
   async function load(){
     loaded=false;catalogue.setAttribute('aria-busy','true');notice.hidden=true;results.textContent='Loading collection…';catalogue.replaceChildren($('catalogue-skeleton').content.cloneNode(true));
-    try{const res=await fetch('/api/templates',{headers:{Accept:'application/json'},cache:'no-store'});if(!res.ok)throw Error('catalogue');const data=await res.json();if(!Array.isArray(data.templates))throw Error('catalogue');addon=store.offers(data.hosting_addons,data.hosting_addon);products=data.templates.filter(p=>p&&typeof p.id==='string'&&typeof p.title==='string'&&Number.isSafeInteger(p.price_paise)&&p.price_paise>0&&p.currency==='INR'&&safePath(p.preview_path));loaded=true;for(const id of [...cart.keys()])if(!products.some(p=>p.id===id))cart.delete(id);save();render();renderCart();}
+    try{const res=await fetch('/api/templates',{headers:{Accept:'application/json'},cache:'no-store'});if(!res.ok)throw Error('catalogue');const data=await res.json();if(!Array.isArray(data.templates))throw Error('catalogue');$('cart-payment-note').textContent=!data.checkout_available?'Checkout is currently unavailable.':data.live_pilot?'Live checkout is currently in a private pilot.':data.checkout_mode==='live'?'Secure checkout · Real payment.':'Test mode only. No real payment will be taken.';addon=store.offers(data.hosting_addons,data.hosting_addon);products=data.templates.filter(p=>p&&typeof p.id==='string'&&typeof p.title==='string'&&Number.isSafeInteger(p.price_paise)&&p.price_paise>0&&p.currency==='INR'&&safePath(p.preview_path));loaded=true;for(const id of [...cart.keys()])if(!products.some(p=>p.id===id))cart.delete(id);save();render();renderCart();}
     catch{catalogue.replaceChildren();results.textContent='Collection unavailable';showNotice('The collection could not be loaded. Please try again.',true);renderCart();}
     finally{catalogue.setAttribute('aria-busy','false');}
   }
   window.addEventListener('storage',e=>{if(store.matches(e.key)){cart.clear();for(const [id,extended] of store.read())cart.set(id,extended);if(loaded)render();renderCart();}});
   renderCart();load().then(()=>{if(new URLSearchParams(location.search).get('cart')==='1')openCart();});
 })();
+

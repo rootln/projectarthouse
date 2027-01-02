@@ -81,3 +81,17 @@ exerciseGate({...defaults.wedding,rituals:[]},[]);
 exerciseGate({...defaults.wedding,preDate:defaults.wedding.date},[defaults.wedding.date]);
 exerciseGate({...defaults.wedding,rituals:[{id:'custom1',title:'Chooda',day:'pre',time:'10:15'}]},[defaults.wedding.preDate]);
 console.log('PASS rendered ritual selector executes and envelope click handler binds with default, empty, custom and same-date rituals.');
+
+
+// Live invitation links are only available through their own namespace and carry no test watermark.
+db.exec(readFileSync(new URL('../migrations/0006_live_checkout.sql',import.meta.url),'utf8'));
+order('live','c1','wedding-01','paid');
+db.prepare("UPDATE checkout_requests SET mode='live' WHERE order_id='live'").run();
+let ld=await(await req('/api/editor/open',{item:'item-live'})).json();assert.equal(ld.test_mode,false);
+ld=await(await req('/api/editor/publish',{item:'item-live',body:{revision:ld.revision,confirm:true}})).json();
+assert.match(ld.link,/^\/invites\/live\/live-/);
+const lr=await req(ld.link,{cookie:'',method:'GET'});assert.equal(lr.status,200);assert.ok(!(await lr.text()).includes('TEST INVITATION'));
+assert.equal((await req(ld.link.replace('/invites/live/','/invites/test/'),{cookie:'',method:'GET'})).status,404);
+db.prepare("UPDATE orders SET status='refunded' WHERE id='live'").run();
+assert.equal((await req(ld.link,{cookie:'',method:'GET'})).status,404);
+console.log('PASS live publication namespace, watermark removal, wrong-mode blocking and full-refund access revocation.');

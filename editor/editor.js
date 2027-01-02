@@ -17,11 +17,14 @@ function status(text,state=''){const el=$('save-status');el.textContent=text;el.
 function controls(){const locked=busy||uploading||model?.status==='expired';$('publish').disabled=locked;$('save').disabled=locked;$('unpublish').disabled=locked;for(const input of document.querySelectorAll('#fields input,#fields select,#fields textarea,#fields button,#media-slots input,#media-slots button'))input.disabled=locked;}
 function update(){
  $('days').textContent=model.days+' days hosting';$('expiry').textContent=model.expires_at?'Expires '+new Date(model.expires_at.replace(' ','T')+'Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Starts when you publish';
- $('bottom-status').textContent=model.status==='expired'?'Hosting expired':model.link?(model.dirty||change!==saved?'Unpublished edits':'Your test invitation is live'):'Your invitation is a draft';
- $('bottom-note').textContent=model.status==='expired'?'This test invitation cannot be republished.':model.link?'Updates will not extend hosting.':'Your '+model.days+' days begin at first publication.';
- $('publish').innerHTML=model.link?'Publish updates <span>↗</span>':'Publish test invitation <span>↗</span>';
+ $('bottom-status').textContent=model.status==='expired'?'Hosting expired':model.link?(model.dirty||change!==saved?'Unpublished edits':(model.test_mode?'Your test invitation is live':'Your invitation is live')):'Your invitation is a draft';
+ $('bottom-note').textContent=model.status==='expired'?'This invitation cannot be republished.':model.link?'Updates will not extend hosting.':'Your '+model.days+' days begin at first publication.';
+ $('publish').innerHTML=model.link?'Publish updates <span>↗</span>':(model.test_mode?'Publish test invitation <span>↗</span>':'Publish invitation <span>↗</span>');
  $('share').hidden=!model.link;
- if(model.link){const url=new URL(model.link,location.origin).href;$('open-link').href=url;$('whatsapp').href='https://wa.me/?text='+encodeURIComponent('Here is my test invitation: '+url);$('share-description').textContent=model.dirty?'Your last published version remains live. Publish edits when ready.':'Anyone with the link can open this test invitation. '+$('expiry').textContent+'.';}
+ $('editor-mode').textContent=model.test_mode?'Test mode':'Paid invitation';
+ $('share-mode').textContent=model.test_mode?'PUBLISHED TEST INVITATION':'PUBLISHED INVITATION';
+ $('confirm-publish').textContent=model.test_mode?'Publish test invitation':'Publish invitation';
+ if(model.link){const url=new URL(model.link,location.origin).href;$('open-link').href=url;$('whatsapp').href='https://wa.me/?text='+encodeURIComponent((model.test_mode?'Here is my test invitation: ':'You’re invited! ')+url);$('share-description').textContent=model.dirty?'Your last published version remains live. Publish edits when ready.':'Anyone with the link can open this invitation. '+$('expiry').textContent+'.';}
  controls();
 }
 function field([key,label,type='text',hint],i){
@@ -130,7 +133,7 @@ new ResizeObserver(size).observe($('preview-area'));
 $('previous').onclick=()=>{if(!uploading&&!busy&&step>0){step--;renderStep();}};
 $('next').onclick=async()=>{if(uploading||busy||!(await saveDraft(true)))return;if(step<groups[model.kind].length-1){step++;renderStep();}else{mobileView(true);$('preview-area').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}};
 $('save').onclick=()=>saveDraft(true);
-$('publish').onclick=async()=>{busy=true;controls();const ok=await saveDraft(true);busy=false;controls();if(!ok||change!==saved)return;$('confirm-title').textContent=model.link?'Publish your updates?':'Ready to share?';$('confirm-text').textContent=model.expires_at?'Your original expiry date stays the same. The latest saved version will replace the published invitation.':'Your '+model.days+' days of test hosting begin when you publish. Your invitation will be accessible to anyone with the link.';$('ack').checked=false;$('confirm-publish').disabled=true;$('confirm-error').textContent='';$('confirm').showModal();};
+$('publish').onclick=async()=>{busy=true;controls();const ok=await saveDraft(true);busy=false;controls();if(!ok||change!==saved)return;$('confirm-title').textContent=model.link?'Publish your updates?':'Ready to share?';$('confirm-text').textContent=model.expires_at?'Your original expiry date stays the same. The latest saved version will replace the published invitation.':'Your '+model.days+(model.test_mode?' days of test hosting':' days of hosting')+' begin when you publish. Your invitation will be accessible to anyone with the link.';$('ack').checked=false;$('confirm-publish').disabled=true;$('confirm-error').textContent='';$('confirm').showModal();};
 $('ack').onchange=()=>{$('confirm-publish').disabled=!$('ack').checked;};
 $('cancel').onclick=$('close-confirm').onclick=()=>$('confirm').close();
 $('confirm-publish').onclick=async()=>{if(!$('ack').checked||busy)return;busy=true;controls();$('confirm-publish').disabled=true;try{model=await api('publish',{revision:model.revision,confirm:true});$('confirm').close();update();$('share').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){$('confirm-error').textContent=e.message;}finally{busy=false;controls();$('confirm-publish').disabled=!$('ack').checked;}};
@@ -139,3 +142,4 @@ $('unpublish').onclick=async()=>{if(!confirm('Unpublish this invitation? The sha
 window.addEventListener('beforeunload',e=>{if(change!==saved||uploading){e.preventDefault();e.returnValue='';}});
 async function init(){try{if(!item)throw Error('Choose an invitation from your dashboard.');model=await api('open');values=structuredClone(model.values);media=structuredClone(model.media||{});grand={bride:!!(values.brideGrandmother||values.brideGrandfather),groom:!!(values.groomGrandmother||values.groomGrandfather)};$('title').textContent=model.title;$('subtitle').textContent='Make it yours, one little detail at a time.';$('initial').hidden=true;$('studio').hidden=false;$('bottom').hidden=false;renderStep();update();size();showPreview();}catch(e){$('initial').hidden=true;$('error').hidden=false;$('error-message').textContent=e.message;}}
 init();
+

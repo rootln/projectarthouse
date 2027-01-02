@@ -58,7 +58,7 @@ const gallery=media=>{
  if(!slots.length)return '';
  return '<div class="arthouse-memories" data-count="'+slots.length+'" aria-label="Our favourite memories">'+slots.map((m,i)=>'<figure class="arthouse-polaroid" style="--i:'+i+'">'+(m.type.startsWith('video/')?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" muted aria-label="Birthday memory '+(i+1)+'"></video>':'<img src="'+esc(m.url)+'" loading="lazy" decoding="async" alt="Birthday memory '+(i+1)+'">')+'</figure>').join('')+'</div>';
 };
-export function renderBirthday(html,v,media={}){
+export function renderBirthday(html,v,media={},testMode=true){
  if(typeof media==='string')media={memory1:{url:media,type:'image/jpeg'}};
  const config={herName:v.recipient,fromName:v.sender,musicFile:media.song?.url||'',replyWhatsApp:v.phone.replace(/\D/g,''),letter:{greeting:v.greeting,paragraphs:v.message.split(/\n\s*\n/),lastLine:v.lastLine,closing:v.closing,signature:v.sender}};
  return html.replace('</head>',()=>banner+galleryStyle+'<script>window.__ARTHOUSE_CONFIG='+js(config)+'</script></head>')
@@ -68,7 +68,7 @@ export function renderBirthday(html,v,media={}){
  .replace('<span>My Favourite Person!</span>',()=>'<span>Happy birthday, '+esc(v.recipient)+'!</span>')
  .replace('My dearest Maya,',()=>esc(v.greeting))
  .replace(/<title>[^<]*<\/title>/,()=>'<title>Happy birthday, '+esc(v.recipient)+' | Project Arthouse</title>')
- .replace(/(<body[^>]*>)/,'$1<span class="arthouse-test">TEST INVITATION</span>')
+ .replace(/(<body[^>]*>)/,testMode?'$1<span class="arthouse-test">TEST INVITATION</span>':'$1')
  .replace(/(<p class="f-sign"[^>]*>[^<]*<\/p>)/,(_,p)=>p+gallery(media));
 }
 export function birthdayScript(source){
@@ -77,7 +77,7 @@ export function birthdayScript(source){
  // Retain the existing user-provided birthday music-box arrangement. Playback starts only after interaction.
  return source.replace(/const CATALOGUE_HOVER = [^;]+;/,'const CATALOGUE_HOVER = false;').replace(marker,'\nObject.assign(CONFIG, window.__ARTHOUSE_CONFIG || {});'+marker);
 }
-export function renderWedding(html,v,media={}){
+export function renderWedding(html,v,media={},testMode=true){
  v=validate("wedding",v);if(typeof media==="string")media={legacy:{url:media,type:"image/jpeg"}};
  const marker=/window\.WEDDING\s*=\s*(\{[\s\S]*?\n\});/;
  const match=marker.exec(html);if(!match)throw Error('Unsupported wedding template.');
@@ -115,7 +115,7 @@ export function renderWedding(html,v,media={}){
  .replace('H<span>A</span>','__INITIAL_B__<span>__INITIAL_G__</span>')
  .replace('Open clubhouse in Maps','Open venue in Maps').replace('<a href="#union">Wedding film</a>','');
  markup=replace(markup,{'Anaya':esc(v.bride),'Arjun':esc(v.groom),'Kapoor':esc(v.brideSurname),'Mehta':esc(v.groomSurname),'22 February 2027':esc(fmt(v.date)),'19 February 2027':esc(fmt(v.preDate)),'2027-02-22':v.date,'2027-02-19':v.preDate,'Jaipur, Rajasthan':esc(v.city),'The Grand Pavilion':esc(v.venue),'__BRIDE_PARENTS__':parentText('bride')+(grandText('bride')?'<span class="arthouse-grandparents"><br>Grandparents: '+grandText('bride')+'</span>':''),'__GROOM_PARENTS__':parentText('groom')+(grandText('groom')?'<span class="arthouse-grandparents"><br>Grandparents: '+grandText('groom')+'</span>':''),'__FAMILY__':esc(v.family),'__CITY__':esc(v.city),'__VENUE__':esc(v.venue),'__ADDRESS__':esc(v.address),'__PRE_WEEKDAY__':fmt(v.preDate,true),'__WED_WEEKDAY__':fmt(v.date,true),'__INITIAL_B__':esc(Array.from(v.bride)[0]),'__INITIAL_G__':esc(Array.from(v.groom)[0])});
- markup=markup.replace(/(<body[^>]*>)/,'$1<span class="arthouse-test">TEST INVITATION</span>');
+ markup=markup.replace(/(<body[^>]*>)/,testMode?'$1<span class="arthouse-test">TEST INVITATION</span>':'$1');
  if(portraits||media.legacy)markup=markup.replace(/(<p class="signature">[\s\S]*?<\/p>)/,(_,p)=>(portraits?'<div class="arthouse-portrait-grid">'+portraits+'</div>':'')+(media.legacy?'<img class="arthouse-test-photo" alt="Couple photo" src="'+esc(media.legacy.url)+'">':'')+p);
  let after=html.slice(match.index+match[0].length)
  .replace('await readyArt;','if(!rects[id]){node.classList.add("arthouse-generic-art");node.textContent="✦";return;} await readyArt;')
@@ -131,3 +131,4 @@ export function renderWedding(html,v,media={}){
  // No previous clients' portrait, film or family media are loaded by personalisation.
  return result.replace(/(?:\/invites\/harsha-weds-aditya\/)?assets\/(?:couple-v13|dance|family)\.webp/g,'/account/artwork/palace-garden.webp').replace(/(?:\/invites\/harsha-weds-aditya\/)?assets\/(?:couple-v13|dance)\.mp4/g,'data:video/mp4,');
 }
+
