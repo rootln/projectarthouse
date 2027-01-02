@@ -1,3 +1,4 @@
+import { handleAuth } from './auth.js';
 // Cloudflare backend bootstrap. No customer data or credentials are exposed.
 const reply = (data, status = 200) =>
   Response.json(data, {
@@ -10,8 +11,9 @@ const reply = (data, status = 200) =>
   });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/auth/")) return handleAuth(request, env, ctx);
     if (path === "/api/health") {
       if (request.method !== "GET") return reply({ error: "Method not allowed" }, 405);
       const [db, media] = await Promise.allSettled([

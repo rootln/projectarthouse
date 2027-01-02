@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f9f7f2">
+<title>Your account | Project Arthouse</title>
+<link rel="icon" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
+<link rel="stylesheet" href="/account/account.css">
+<script src="/account/account.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/templates/" aria-label="Project Arthouse templates"><img src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/2_wvbiuf.png" width="34" height="34" alt=""><span>ARTHOUSE</span></a><a class="back" href="/templates/">← All templates</a></header>
+<main>
+<section class="panel" aria-labelledby="title">
+<div id="loading" role="status" aria-label="Loading account"><span class="skeleton short"></span><span class="skeleton title"></span><span class="skeleton"></span><span class="skeleton button"></span><span class="skeleton button"></span></div>
+<div id="auth" hidden>
+<p class="eyebrow">Your Arthouse account</p><h1 id="title">Make it yours.</h1><p class="intro">Sign in to save your details and manage your invitations.</p>
+<a id="google" class="google action" href="/api/auth/google/start" hidden><span class="google-mark" aria-hidden="true">G</span> Continue with Google</a>
+<div id="separator" class="separator" hidden><span>or</span></div>
+<form id="email-form" hidden>
+<label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" maxlength="254">
+<button class="primary action" type="submit">Send verification code</button>
+</form>
+<form id="code-form" hidden>
+<p class="sent">We sent a code to <strong id="sent-to"></strong>.</p>
+<label for="code">Six-digit verification code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000">
+<button class="primary action" type="submit">Verify and sign in</button>
+<div class="code-actions"><button type="button" class="link" id="change-email">Change email</button><button type="button" class="link" id="resend">Resend code</button></div>
+</form>
+<p class="muted">No passwords required.</p>
+</div>
+<div id="profile" hidden>
+<p class="eyebrow">Your account</p>
+<h1 id="welcome">Welcome.</h1><p class="intro" id="profile-intro">Add your details for future orders and invitation delivery.</p>
+<form id="profile-form">
+<label for="profile-email">Verified email</label><input id="profile-email" readonly type="email">
+<label for="name">Your name</label><input id="name" required maxlength="100" autocomplete="name">
+<label for="whatsapp">WhatsApp number</label><input id="whatsapp" required type="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="24">
+<p class="hint">Include your country code. This number is not verified yet.</p>
+<button class="action primary" type="submit">Save profile</button>
+</form>
+<div class="profile-actions"><a class="action secondary" href="/templates/">Browse templates</a><button id="logout" type="button" class="link">Sign out</button></div>
+</div>
+<p id="message" role="status" aria-live="polite" hidden></p><button id="retry" type="button" class="action secondary" hidden>Try again</button>
+</section>
+</main><footer>Made with care, by Project Arthouse.</footer>
+</body></html>

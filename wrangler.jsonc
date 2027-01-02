@@ -24,5 +24,9 @@
       "binding": "MEDIA",
       "bucket_name": "arthouse-media"
     }
-  ]
+  ],
+  "vars": {
+    "EMAIL_FROM": "Project Arthouse <hello@mail.projectarthouse.com>",
+    "APP_ORIGIN": "https://projectarthouse.nirajkumarsahu138.workers.dev"
+  }
 }

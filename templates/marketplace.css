@@ -31,3 +31,5 @@
 .hover-phone{border:5px solid #222522;border-radius:24px;outline:1px solid #92968d;box-shadow:0 9px 25px #101a1259,0 0 0 2px #343a32}.hover-phone:after{width:21px;height:7px;left:calc(50% - 10.5px);top:5px;border-radius:9px;background:#181a18;box-shadow:inset -2px 0 2px #414745}
 @media(max-width:620px){.cart-toggle{width:42px;height:42px}.cart-toggle #cart-count{min-width:16px;height:16px;font-size:10px}}
 .cart-toggle #cart-count{box-sizing:border-box;min-width:21px;height:21px;padding:0 3px;border-width:1.5px}
+
+.account-link{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid currentColor;border-radius:999px;color:inherit;flex:none;text-decoration:none}.account-link:hover{opacity:.72}.account-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:420px){.account-link{width:34px;height:34px}.account-link svg{width:19px;height:19px}}
