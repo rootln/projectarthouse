@@ -72,7 +72,7 @@
   }
   function renderCart(){
     const selected=products.filter(p=>cart.has(p.id));
-    $('cart-count').textContent=loaded?selected.length:cart.size;$('cart-count').setAttribute('aria-label',(loaded?selected.length:cart.size)+' items');
+    $('cart-count').textContent=loaded?selected.length:cart.size;$('open-cart').setAttribute('aria-label','View cart, '+(loaded?selected.length:cart.size)+' items');
     const items=$('cart-items');items.replaceChildren();
     if(!loaded){items.append(node('p','cart-empty','Waiting for the collection to load.'));$('subtotal').textContent='—';return;}
     if(!selected.length)items.append(node('p','cart-empty','Your cart is empty. Find an invitation you love.'));

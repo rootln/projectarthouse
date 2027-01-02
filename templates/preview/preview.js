@@ -37,7 +37,7 @@
       const p=templates.find(x=>x.id===id);if(!p||!Number.isSafeInteger(p.price_paise)||p.price_paise<=0||p.currency!=='INR')throw Error('template');
       const url=new URL(p.preview_path,location.origin);if(url.origin!==location.origin||!url.pathname.startsWith('/templates/')||url.pathname.startsWith('/templates/preview/')||url.pathname==='/templates/')throw Error('url');
       url.searchParams.delete('catalogue-preview');
-      product=p;$('name').textContent=p.title;$('loading').dataset.category=p.category;document.title=p.title+' | Live preview';
+      product=p;$('stage').dataset.category=p.category;$('name').textContent=p.title;$('loading').dataset.category=p.category;document.title=p.title+' | Live preview';
       const frame=document.createElement('iframe');frame.title='Live preview of '+p.title;frame.setAttribute('allow','autoplay; fullscreen');frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads');frame.addEventListener('load',()=>{clearTimeout(previewTimer);$('loading').hidden=true;},{once:true});frame.src=url.pathname+url.search;$('frame-shell').append(frame);previewTimer=setTimeout(()=>{const link=document.createElement('a');link.href=url.pathname+url.search;link.target='_blank';link.rel='noopener';link.textContent='Open the invitation directly ↗';$('loading').classList.add('failed');$('loading').replaceChildren(document.createTextNode('This preview is taking longer than expected.'),link);},15000);refresh();sizePhone();
     }catch{fail();}
   }
