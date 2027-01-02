@@ -28,6 +28,7 @@
   ],
   "vars": {
     "EMAIL_FROM": "Project Arthouse <hello@mail.projectarthouse.com>",
-    "APP_ORIGIN": "https://projectarthouse.nirajkumarsahu138.workers.dev"
+    "APP_ORIGIN": "https://projectarthouse.nirajkumarsahu138.workers.dev",
+    "APP_SECONDARY_ORIGIN": "https://www.projectarthouse.com"
   }
 }

@@ -15,7 +15,13 @@ const reply = (data, status = 200) =>
 
 export default {
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    // Scope origin checks and generated URLs to an explicitly configured hostname.
+    // Never trust the Origin or Host header to select an application origin.
+    if (url.origin === env.APP_SECONDARY_ORIGIN && url.origin !== env.APP_ORIGIN) {
+      env = { ...env, APP_ORIGIN: url.origin };
+    }
+    const path = url.pathname;
     if (path.startsWith("/api/editor/") || path.startsWith("/invites/test/")) return handleEditor(request, env);
     if (path === "/api/dashboard") return handleDashboard(request, env);
     if (path.startsWith("/api/auth/")) return handleAuth(request, env, ctx);
