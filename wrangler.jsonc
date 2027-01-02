@@ -1,0 +1,27 @@
+{
+  "name": "projectarthouse",
+  "main": "backend/worker.js",
+  "compatibility_date": "2027-01-02",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./.cloudflare-output",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "arthouse-db",
+      "database_id": "23f95591-88f4-4b64-bf6b-f865ad1eada4"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "arthouse-media"
+    }
+  ]
+}
