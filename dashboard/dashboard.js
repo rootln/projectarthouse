@@ -14,7 +14,7 @@ function action(label,fn,cls='secondary'){const b=make('button',cls,label);b.typ
 function link(label,href,cls='secondary'){const a=make('a',cls,label);a.href=href;return a;}
 function safeThumb(path){try{if(typeof path!=='string'||!path.startsWith('/templates/'))return null;const u=new URL(path,location.origin);return u.origin===location.origin&&u.pathname.startsWith('/templates/')?u.pathname+u.search:null;}catch{return null;}}
 function status(label,kind){return make('span','status status-'+kind,label);}
-function orderStatus(o){if(o.status==='paid')return ['Paid (test)','paid'];if(o.status==='refunded')return ['Refunded','refunded'];if(o.status==='cancelled')return ['Cancelled','cancelled'];if(o.payment_status==='authorized')return ['Awaiting capture','pending'];if(o.payment_status==='failed')return ['Payment failed','failed'];return ['Payment pending','pending'];}
+function orderStatus(o){if(o.status==='paid'&&o.payment_status==='partially_refunded')return ['Partially refunded','pending'];if(o.status==='paid')return [o.mode==='test'?'Paid (test)':'Paid','paid'];if(o.status==='refunded')return ['Refunded','refunded'];if(o.status==='cancelled')return ['Cancelled','cancelled'];if(o.payment_status==='authorized')return ['Awaiting capture','pending'];if(o.payment_status==='failed')return ['Payment failed','failed'];return ['Payment pending','pending'];}
 function inviteStatus(i){if(i.invitation_status==='published'){const t=parseDate(i.expires_at);if(i.expires_at&&!Number.isNaN(t.getTime())&&t.getTime()<=Date.now())return ['Expired','expired'];return ['Published','published'];}if(i.invitation_status==='expired')return ['Expired','expired'];if(i.invitation_status==='unpublished')return ['Unpublished','neutral'];return [i.invitation_status==='draft'?'Draft':'Not published','draft'];}
 function hosting(i){return Number.isInteger(i.base_days)&&Number.isInteger(i.extra_days)?i.base_days+i.extra_days:null;}
 function thumb(i){
@@ -27,20 +27,20 @@ function thumb(i){
 }
 function invitation(i,o,index){
  const card=make('article','card invite-card');card.style.setProperty('--delay',Math.min(index,5)*55+'ms');
- const content=make('div','card-body'),heading=make('div');heading.append(make('p','occasion',categories[i.category]||'Invitation'),make('h3','',i.title));content.append(heading);
+ const content=make('div','card-body'),heading=make('div');heading.append(make('p','occasion',(categories[i.category]||'Invitation')+(o.mode==='test'?' · Test':'')),make('h3','',i.title));content.append(heading);
  const h=make('div','hosting'),days=hosting(i);h.append(make('span','','Hosting included'),make('strong','',days===null?'Not recorded':days+' days'));content.append(h);
- const expiry=date(i.expires_at);content.append(make('p','card-meta',expiry?'Expires '+expiry:date(o.paid_at)?'Purchased '+date(o.paid_at)+(i.extra_days?' · +'+i.extra_days+' extra days':''):'Test purchase'));
- const actions=make('div','card-actions');if(i.template_status==='active'){const a=link('Preview design ↗','/templates/preview/?id='+encodeURIComponent(i.template_id));a.target='_blank';a.rel='noopener';actions.append(a);}if(['wedding-01','birthday-01'].includes(i.template_id)&&i.template_version===1&&days!==null)actions.append(link('Edit invitation →','/editor/?item='+encodeURIComponent(i.id),'primary'));actions.append(action('View order',()=>showOrder(o),'secondary'));content.append(actions);card.append(thumb(i),content);return card;
+ const expiry=date(i.expires_at);content.append(make('p','card-meta',expiry?'Expires '+expiry:date(o.paid_at)?'Purchased '+date(o.paid_at)+(i.extra_days?' · +'+i.extra_days+' extra days':''):(o.mode==='test'?'Test purchase':'Purchase')));
+ const actions=make('div','card-actions');if(i.template_status==='active'){const a=link('Preview design ↗','/templates/preview/?id='+encodeURIComponent(i.template_id));a.target='_blank';a.rel='noopener';actions.append(a);}if(['wedding-01','birthday-01'].includes(i.template_id)&&i.template_version===1&&days!==null)actions.append(link('Edit invitation →','/editor/?item='+encodeURIComponent(i.id),'primary'));if(typeof i.invitation_link==='string'&&/^\/invites\/(test|live)\/[a-z0-9-]+\/$/.test(i.invitation_link)){const a=link('Open invitation ↗',i.invitation_link);a.target='_blank';a.rel='noopener';actions.append(a);}actions.append(action('View order',()=>showOrder(o),'secondary'));content.append(actions);card.append(thumb(i),content);return card;
 }
 function orderCard(o,index){
  const row=make('article','order-row');row.style.setProperty('--delay',Math.min(index,5)*45+'ms');const detail=make('div'),title=o.items.map(i=>i.title).join(', ')||'Invitation order';
- detail.append(make('h3','',title),make('p','',[date(o.created_at),o.items.length+' '+(o.items.length===1?'invitation':'invitations'),'Test order'].filter(Boolean).join(' · ')));
+ detail.append(make('h3','',title),make('p','',[date(o.created_at),o.items.length+' '+(o.items.length===1?'invitation':'invitations'),(o.mode==='test'?'Test order':'Live order')].filter(Boolean).join(' · ')));
  const amount=make('div','order-price',price(o.total_paise));amount.append(status(...orderStatus(o)));
  row.append(detail,amount,action('Order details',()=>showOrder(o)));return row;
 }
 function setMessage(s){$('inline-message').textContent=s;$('inline-message').hidden=!s;}
 function showOrder(o){
- selected=o;const c=$('order-content');c.replaceChildren();$('receipt-title').textContent=o.status==='paid'?'Test payment receipt':'Order details';
+ selected=o;const c=$('order-content');c.replaceChildren();$('receipt-title').textContent=o.status==='paid'?(o.mode==='test'?'Test payment receipt':'Payment receipt'):'Order details';$('print-note').textContent=o.mode==='test'?'Test mode. Not a tax invoice. No real payment was collected.':'Payment confirmation. Not a tax invoice.';
  const meta=make('div','receipt-meta');
  for(const [label,value] of [['Order ID',o.id],['Placed',date(o.created_at)],['Paid',date(o.paid_at)],['Payment reference',o.payment_reference]])if(value){const line=make('div');line.append(make('strong','',label+': '),document.createTextNode(value));meta.append(line);}
  meta.append(status(...orderStatus(o)));c.append(meta);
@@ -79,7 +79,7 @@ async function load(more=false){
  try{
   const data=await fetchPage(more?nextOffset:0);
   if(!more){orders=new Map();$('orders-list').replaceChildren();$('gallery').replaceChildren();}
-  customer=data.customer;summary=data.summary;nextOffset=data.next_offset;
+  customer=data.customer;$('dashboard-mode').textContent=data.test_mode?'Test checkout':'Customer account';summary=data.summary;nextOffset=data.next_offset;
   $('greeting').textContent=customer?.name?'Hello, '+customer.name.trim().split(/\s+/)[0]+'.':'Your invitations.';
   const initial=(customer?.name||customer?.email||'A').trim().charAt(0).toUpperCase();document.querySelector('.profile-icon').textContent=initial||'A';
   dynamicAppend(data.orders);$('dashboard').hidden=false;$('loading').hidden=true;syncEmpty();
@@ -95,3 +95,4 @@ $('copy-reference').addEventListener('click',async()=>{if(!selected)return;const
 window.addEventListener('pageshow',e=>{if(e.persisted){if($('order-dialog').open)$('order-dialog').close();load();}});window.addEventListener('hashchange',()=>selectTab(location.hash==='#orders'?'orders':'invitations',false,false));
 selectTab(location.hash==='#orders'?'orders':'invitations',false,false);load();
 })();
+

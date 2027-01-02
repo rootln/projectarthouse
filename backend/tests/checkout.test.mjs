@@ -41,3 +41,45 @@ assert.equal(db.prepare('SELECT status FROM payments WHERE provider_payment_id=?
 assert.equal(db.prepare('SELECT extra_days FROM order_item_hosting').get().extra_days,20);
 env.RAZORPAY_KEY_ID='rzp_live_example';assert.equal((await api('quote',{items})).status,503);
 console.log('PASS: signed-in checkout, CSRF, trusted prices, hosting snapshot, cart validation, idempotent create, ownership checks, signature and amount validation, authorized vs captured, webhook replay, monotonic payment state and live-key rejection.');
+
+
+// Existing test purchases survive migration. Live and test keys/IDs stay isolated.
+db.exec(readFileSync(new URL('../migrations/0006_live_checkout.sql',import.meta.url),'utf8'));
+assert.equal(db.prepare('SELECT mode FROM checkout_requests').get().mode,'test');
+env.RAZORPAY_KEY_ID='rzp_test_example';
+env.APP_ORIGIN='https://www.projectarthouse.com';
+env.CHECKOUT_MODE='live';
+env.RAZORPAY_LIVE_KEY_ID='rzp_live_example';
+env.RAZORPAY_LIVE_KEY_SECRET='fake-live-key';
+env.RAZORPAY_LIVE_WEBHOOK_SECRET='b'.repeat(64);
+env.CHECKOUT_LIVE_PILOT_EMAIL='example1@example.test';
+assert.equal((await api('quote',{items},c2)).status,403);
+assert.equal((await api('create',data)).status,409); // missing live confirmation
+const liveQuote=await(await api('quote',{items})).json();assert.equal(liveQuote.mode,'live');assert.equal(liveQuote.test_mode,false);
+globalThis.fetch=async(url,opt)=>{
+ assert.equal(opt.headers.Authorization,'Basic '+btoa(env.RAZORPAY_LIVE_KEY_ID+':'+env.RAZORPAY_LIVE_KEY_SECRET));
+ if(url.endsWith('/orders')){const d=JSON.parse(opt.body);return Response.json({...d,id:'order_live1'});}
+ if(url.endsWith('/payments/pay_live1'))return Response.json(payment);
+ throw Error('Unexpected gateway');
+};
+const live=await(await api('create',{...data,expected_mode:'live'})).json();
+assert.equal(live.mode,'live');assert.notEqual(live.order_id,order.order_id);
+assert.equal(db.prepare("SELECT count(*) AS n FROM checkout_requests WHERE mode='test'").get().n,1);
+assert.equal((await(await api('status?order_id='+order.order_id)).json()).test_mode,true);
+payment={id:'pay_live1',order_id:'order_live1',amount:62800,currency:'INR',status:'captured',captured:true};
+const liveEvent={event:'payment.captured',payload:{payment:{entity:payment}}};
+async function liveHook(event,id,secret=env.RAZORPAY_LIVE_WEBHOOK_SECRET){
+ const raw=JSON.stringify(event);return worker.fetch(new Request(env.APP_ORIGIN+'/api/payments/live-webhook',{method:'POST',headers:{'X-Razorpay-Event-Id':id,'X-Razorpay-Signature':mac(secret,raw)},body:raw}),env);
+}
+assert.equal((await liveHook(liveEvent,'evt1',env.RAZORPAY_WEBHOOK_SECRET)).status,401);
+assert.equal((await webhook(liveEvent,'wrong-mode')).status,200);
+assert.equal((await(await api('status?order_id='+live.order_id)).json()).status,'pending');
+assert.equal((await liveHook(liveEvent,'evt1')).status,200);
+assert.equal((await liveHook(liveEvent,'evt1')).status,200);
+assert.equal((await(await api('status?order_id='+live.order_id)).json()).status,'paid');
+env.CHECKOUT_MODE='test'; // switching off new live charges does not break old live webhooks.
+payment={...payment,amount_refunded:62800,status:'refunded'};
+assert.equal((await liveHook({event:'refund.processed',payload:{refund:{entity:{payment_id:'pay_live1'}}}},'refund1')).status,200);
+assert.equal((await(await api('status?order_id='+live.order_id)).json()).status,'refunded');
+assert.equal((await(await api('status?order_id='+order.order_id)).json()).status,'paid');
+console.log('PASS migration, independent credentials, pilot allowlist, explicit live confirmation, old test order preservation, signed live webhooks, replay, cross-mode isolation, refund reconciliation after disabling live checkout.');

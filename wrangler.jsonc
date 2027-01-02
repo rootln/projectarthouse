@@ -15,7 +15,8 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
-      "/invites/test/*"
+      "/invites/test/*",
+      "/invites/live/*"
     ]
   },
   "d1_databases": [
@@ -38,3 +39,4 @@
     "APP_SECONDARY_ORIGIN": "https://www.projectarthouse.com"
   }
 }
+
