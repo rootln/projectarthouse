@@ -36,7 +36,7 @@ WHERE t.status = 'active'
 ORDER BY t.category, t.title, t.id
 LIMIT 100
         `).all();
-        return reply({ templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' } });
+        return reply({ templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' }, hosting_addons: [ { id: 'hosting-15', days: 15, price_paise: 9900, currency: 'INR' }, { id: 'hosting-20', days: 20, price_paise: 12900, currency: 'INR' }, { id: 'hosting-30', days: 30, price_paise: 13900, currency: 'INR' } ] });
       } catch {
         return reply({ error: "Catalogue temporarily unavailable" }, 503);
       }
