@@ -15,7 +15,7 @@ async function api(path,data){
 }
 function paid(order){
  const cart=store.read();for(const i of order.items||[])if(cart.has(i.id)&&cart.get(i.id)===(i.addon_id??null))cart.delete(i.id);store.save(cart);
- persist(null);active=null;message('');action('Test payment confirmed','Your order '+order.order_id+' is marked paid in test mode. No real money was charged. Customisation and publishing are not yet available.','Browse templates','/templates/');
+ persist(null);active=null;message('');action('Test payment confirmed','Your order '+order.order_id+' is marked paid in test mode. No real money was charged. Customisation and publishing are not yet available.','My invitations','/dashboard/');
 }
 function pending(order){active=order;persist({...read(),order_id:order.order_id});$('refresh').hidden=false;$('pay').disabled=true;message('Payment is awaiting confirmation. Check its status before starting another payment.');}
 async function check(){

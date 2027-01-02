@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6f4ed">
+<title>My invitations | Project Arthouse</title>
+<link rel="icon" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
+<link rel="stylesheet" href="/dashboard/dashboard.css?v=1"><script src="/dashboard/dashboard.js?v=1" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="brand" href="/templates/" aria-label="Project Arthouse templates"><img src="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_120/f_auto,q_auto/v1791463140/2_wvbiuf.png" width="32" height="32" alt=""><span>ARTHOUSE</span></a><nav aria-label="Account navigation"><a class="browse" href="/templates/">Explore templates <span aria-hidden="true">↗</span></a><a class="profile-link" href="/account/" aria-label="Manage your profile"><span class="profile-icon" aria-hidden="true">○</span><span class="profile-label">Profile</span></a></nav></div></header>
+<main class="shell" id="main" aria-busy="true">
+<div id="loading" role="status" aria-label="Loading your invitations">
+<section class="hero sk-hero"><div class="hero-copy"><div class="sk sk-short"></div><div class="sk sk-heading"></div><div class="sk sk-line"></div></div><div class="hero-art"></div></section>
+<div class="sk-tabs"><div class="sk"></div><div class="sk"></div></div>
+<div class="gallery" aria-hidden="true">
+<article class="card sk-card"><div class="sk sk-image"></div><div class="card-body"><div class="sk sk-line"></div><div class="sk sk-short"></div><div class="sk sk-button"></div></div></article>
+<article class="card sk-card"><div class="sk sk-image"></div><div class="card-body"><div class="sk sk-line"></div><div class="sk sk-short"></div><div class="sk sk-button"></div></div></article>
+<article class="card sk-card"><div class="sk sk-image"></div><div class="card-body"><div class="sk sk-line"></div><div class="sk sk-short"></div><div class="sk sk-button"></div></div></article>
+</div></div>
+<div id="error-state" class="empty card" hidden><h1 id="error-title"></h1><p id="error-copy"></p><button id="retry" class="primary" type="button">Try again</button><a id="sign-in" class="primary" href="/account/" hidden>Sign in</a></div>
+<div id="dashboard" hidden>
+<section class="hero">
+<div class="hero-copy"><span class="test-label"><span aria-hidden="true"></span> Test mode</span><h1 id="greeting">Your invitations.</h1><p>Manage your purchases and see your hosting details, all in one place.</p><a class="hero-link" href="/templates/">Find your next invitation <span aria-hidden="true">↗</span></a></div>
+<div class="hero-art" aria-hidden="true"><img src="/account/artwork/love-letter.webp" alt="" decoding="async"><div class="art-frame"></div></div>
+</section>
+<div class="workspace-bar"><div class="tabs" role="tablist" aria-label="Your purchases"><button id="tab-invitations" role="tab" type="button" aria-selected="true" aria-controls="panel-invitations"><span>My invitations</span><span id="invitation-count" class="count"></span></button><button id="tab-orders" role="tab" type="button" aria-selected="false" aria-controls="panel-orders" tabindex="-1"><span>Orders</span><span id="order-count" class="count"></span></button></div><button id="refresh" class="quiet" type="button" aria-label="Refresh account"><span aria-hidden="true">↻</span><span>Refresh</span></button></div>
+<section id="panel-invitations" role="tabpanel" aria-labelledby="tab-invitations" tabindex="0">
+<div id="invitation-note" class="notice" hidden><span class="notice-mark" aria-hidden="true">✳</span><p>Test purchases are ready to review. Invitation customisation and publishing are being built next. Hosting will begin when an invitation is published.</p></div>
+<div id="gallery" class="gallery"></div><div id="invitation-empty" class="empty card" hidden><img src="/account/artwork/digital-whimsy.webp" alt="" width="112" height="112"><h2>No invitations yet</h2><p>Once a test payment is confirmed, your purchased designs will appear here.</p><a class="primary" href="/templates/">Explore templates <span aria-hidden="true">↗</span></a></div>
+</section>
+<section id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" tabindex="0" hidden>
+<div id="orders-list" class="orders"></div><div id="orders-empty" class="empty card" hidden><h2>No orders yet</h2><p>Your checkout and payment history will appear here.</p><a class="primary" href="/templates/">Browse templates</a></div>
+</section>
+<div id="more-area" class="more" hidden><button id="load-more" type="button" class="secondary">Load older orders <span aria-hidden="true">↓</span></button><div id="more-skeleton" class="sk more-sk" role="status" aria-label="Loading more orders" hidden></div></div>
+<p id="inline-message" role="status" aria-live="polite" hidden></p>
+</div>
+</main>
+<footer>Made with <span aria-label="love">♥</span> by <a href="/templates/">Project Arthouse</a>.</footer>
+<dialog id="order-dialog" aria-labelledby="receipt-title">
+<div class="dialog-inner"><div class="dialog-head"><div><p class="receipt-kicker">PROJECT ARTHOUSE</p><h2 id="receipt-title">Order details</h2></div><button id="close-order" class="icon-button" type="button" aria-label="Close order details">×</button></div><div id="order-content"></div><p id="print-note" class="print-note">Test mode. Not a tax invoice. No real payment was collected.</p><div class="dialog-actions"><button id="print-order" class="primary" type="button" hidden>Print / save receipt</button><button id="copy-reference" class="secondary" type="button">Copy order ID</button></div><p id="dialog-message" role="status" aria-live="polite" hidden></p></div>
+</dialog>
+</body>
+</html>

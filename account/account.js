@@ -23,7 +23,8 @@ function formattedPhone(value){const parts=dial.split(value);return parts?parts.
 function initials(value){return (value||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase()||'A';}
 function renderProfile(){
   profile.hidden=false;
-  try{if(sessionStorage.getItem('arthouse.return-checkout')==='1'){const a=$('profile-next');a.href='/checkout/';a.firstChild.textContent='Continue to checkout ';}}catch{}
+  const next=$('profile-next');next.href='/dashboard/';next.firstChild.textContent='My invitations ';
+  try{if(sessionStorage.getItem('arthouse.return-checkout')==='1'){next.href='/checkout/';next.firstChild.textContent='Continue to checkout ';}}catch{}
   $('profile-form').hidden=true;$('profile-view').hidden=false;
   $('welcome').textContent=customer.name?'Hello, '+customer.name.split(/\s+/)[0]+'.':'Welcome.';
   $('avatar').textContent=initials(customer.name);
@@ -45,7 +46,10 @@ async function load(){
   if(loading)return;loading=true;skeleton();
   try{
     const d=await api('me');customer=d.customer;
-    if(customer){renderProfile();}
+    if(customer){
+      try{if(sessionStorage.getItem('arthouse.return-dashboard')==='1'&&sessionStorage.getItem('arthouse.return-checkout')!=='1'){sessionStorage.removeItem('arthouse.return-dashboard');location.replace('/dashboard/');return;}}catch{}
+      renderProfile();
+    }
     else{auth.hidden=false;$('google').hidden=!d.methods.google;$('separator').hidden=!(d.methods.google&&d.methods.email);$('email-form').hidden=!d.methods.email;$('code-form').hidden=true;if(!d.methods.google&&!d.methods.email)say('Sign-in is temporarily unavailable.',true);}
     const code=new URLSearchParams(location.search).get('login');
     if(code){const errors={cancelled:'Google sign-in was cancelled.',expired:'Your sign-in attempt expired. Please try again.',failed:'Google sign-in could not be completed. Please try again.',unavailable:'Google sign-in is temporarily unavailable.',rate:'Too many attempts. Please try later.',email:'Please sign in using an email verification code for this Google account.'};say(errors[code]||'Sign-in could not be completed.',true);history.replaceState(null,'',location.pathname);}
