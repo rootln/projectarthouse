@@ -123,7 +123,8 @@ export function renderWedding(html,v,media={}){
  .replace("e.native||'ਸ਼ਗਨ'","e.native||''")
  .replace("(day.endsWith('19')?'19 Feb':'22 Feb')","new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'))")
  .replace("e.id==='doli'?'After Vivah':e.time","e.time")
- .replace("$$('.dayBlock').forEach(mountDay);","{const mounted=new Set(); for(const group of $$('.dayBlock')){const day=group.querySelector('time').dateTime;if(mounted.has(day)||!events.some(e=>e.day===day)){group.hidden=true;group.style.display='none';continue;}mounted.add(day);mountDay(group);}}")
+ // A callback preserves the literal $$ selector helper; string replacements collapse $$ to $.
+ .replace("$$('.dayBlock').forEach(mountDay);",()=>"{const mounted=new Set(); for(const group of $$('.dayBlock')){const day=group.querySelector('time').dateTime;if(mounted.has(day)||!events.some(e=>e.day===day)){group.hidden=true;group.style.display='none';continue;}mounted.add(day);mountDay(group);}}")
  .replace("const host=$('#mapHost'),linkOut=$('#map');","const host=$('#mapHost'),linkOut=$('#map'); linkOut.href=venue.map; $('#directVenue').href=venue.map; return;")
  .replace(/Anaya Kapoor & Arjun Mehta/g,'the couple').replace(/Anaya and Arjun/g,'the couple').replace(/Anaya & Arjun/g,'the couple').replace(/Anaya-Arjun/g,'Wedding').replace(/anaya-arjun/g,'arthouse-wedding');
  const result=head+markup+tail+'window.WEDDING = '+js(conf)+';'+after;

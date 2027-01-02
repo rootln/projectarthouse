@@ -2,6 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {handleEditor} from '../editor.js';
 import {defaults,renderWedding,renderBirthday,birthdayScript,validate} from '../invitation-render.js';
 const db=new DatabaseSync(':memory:'); db.exec('PRAGMA foreign_keys=ON');
@@ -58,3 +59,25 @@ response=await handleEditor(new Request(env.APP_ORIGIN+bd.link+'photo/'+video,{h
 response=await req('/api/editor/save',{cookie:b,item:'item-b',body:{revision:bd.revision,values:bd.values,media:{song:{id:song}}}});bd=await response.json();assert.equal((await req(bd.link+'photo/'+video,{method:'GET',cookie:''})).status,200);
 response=await req('/api/editor/publish',{cookie:b,item:'item-b',body:{revision:bd.revision,confirm:true}});bd=await response.json();assert.equal((await req(bd.link+'photo/'+video,{method:'GET',cookie:''})).status,404);
 console.log('PASS legacy parent and ritual migration, maps safety, custom rituals, photo/video/song slot restrictions, cross-customer denial, range headers and published media snapshot isolation.');
+
+// Exercise the generated JavaScript, not just the rendered markup. String.replace
+// interprets $$ as a single dollar in replacement strings, breaking the selector
+// helper and preventing the envelope handler later in the script from binding.
+const gateFixture='<html><head></head><body><script>window.WEDDING = {\n"venue":{},"events":[]\n};\n'+
+ "const events=window.WEDDING.events; const mountDay=group=>mountedDays.push(group.querySelector('time').dateTime); const $=()=>({}); const $$=()=>groups; $$('.dayBlock').forEach(mountDay); unseal.onclick=()=>{opened.value=true};</script></body></html>";
+function exerciseGate(values,expected){
+ const html=renderWedding(gateFixture,values);
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const groups=[values.preDate,values.date].map(date=>({querySelector:()=>({dateTime:date}),style:{},hidden:false}));
+ const ctx={window:{},groups,mountedDays:[],unseal:{},opened:{value:false}};
+ runInNewContext(script,ctx);
+ assert.deepEqual(ctx.mountedDays,expected);
+ assert.equal(typeof ctx.unseal.onclick,'function');
+ ctx.unseal.onclick();assert.equal(ctx.opened.value,true);
+ assert.equal(groups.filter(g=>!g.hidden).length,expected.length);
+}
+exerciseGate(defaults.wedding,[defaults.wedding.preDate,defaults.wedding.date]);
+exerciseGate({...defaults.wedding,rituals:[]},[]);
+exerciseGate({...defaults.wedding,preDate:defaults.wedding.date},[defaults.wedding.date]);
+exerciseGate({...defaults.wedding,rituals:[{id:'custom1',title:'Chooda',day:'pre',time:'10:15'}]},[defaults.wedding.preDate]);
+console.log('PASS rendered ritual selector executes and envelope click handler binds with default, empty, custom and same-date rituals.');
