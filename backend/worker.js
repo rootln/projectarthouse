@@ -1,4 +1,5 @@
 import { handleAuth } from './auth.js';
+import { handleEditor } from './editor.js';
 import { handleDashboard } from './dashboard.js';
 import { handleCheckout, hostingAddons } from './checkout.js';
 // Cloudflare backend bootstrap. No customer data or credentials are exposed.
@@ -15,6 +16,7 @@ const reply = (data, status = 200) =>
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/editor/") || path.startsWith("/invites/test/")) return handleEditor(request, env);
     if (path === "/api/dashboard") return handleDashboard(request, env);
     if (path.startsWith("/api/auth/")) return handleAuth(request, env, ctx);
     if (path.startsWith("/api/checkout/") || path === "/api/payments/webhook") return handleCheckout(request, env);

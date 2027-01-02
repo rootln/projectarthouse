@@ -30,7 +30,7 @@ function invitation(i,o,index){
  const content=make('div','card-body'),heading=make('div');heading.append(make('p','occasion',categories[i.category]||'Invitation'),make('h3','',i.title));content.append(heading);
  const h=make('div','hosting'),days=hosting(i);h.append(make('span','','Hosting included'),make('strong','',days===null?'Not recorded':days+' days'));content.append(h);
  const expiry=date(i.expires_at);content.append(make('p','card-meta',expiry?'Expires '+expiry:date(o.paid_at)?'Purchased '+date(o.paid_at)+(i.extra_days?' · +'+i.extra_days+' extra days':''):'Test purchase'));
- const actions=make('div','card-actions');if(i.template_status==='active'){const a=link('Preview design ↗','/templates/preview/?id='+encodeURIComponent(i.template_id));a.target='_blank';a.rel='noopener';actions.append(a);}actions.append(action('View order',()=>showOrder(o),'primary'));content.append(actions);card.append(thumb(i),content);return card;
+ const actions=make('div','card-actions');if(i.template_status==='active'){const a=link('Preview design ↗','/templates/preview/?id='+encodeURIComponent(i.template_id));a.target='_blank';a.rel='noopener';actions.append(a);}if(['wedding-01','birthday-01'].includes(i.template_id)&&i.template_version===1&&days!==null)actions.append(link('Edit invitation →','/editor/?item='+encodeURIComponent(i.id),'primary'));actions.append(action('View order',()=>showOrder(o),'secondary'));content.append(actions);card.append(thumb(i),content);return card;
 }
 function orderCard(o,index){
  const row=make('article','order-row');row.style.setProperty('--delay',Math.min(index,5)*45+'ms');const detail=make('div'),title=o.items.map(i=>i.title).join(', ')||'Invitation order';
