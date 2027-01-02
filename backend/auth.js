@@ -49,7 +49,7 @@ function code6(){let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0];}while
 async function customerForEmail(env,email,name=''){
   return env.DB.prepare("INSERT INTO customers(id,email,display_name,email_verified_at) VALUES(?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(email) DO UPDATE SET email_verified_at=COALESCE(customers.email_verified_at,CURRENT_TIMESTAMP),display_name=COALESCE(NULLIF(customers.display_name,''),excluded.display_name) RETURNING id").bind(crypto.randomUUID(),email,name||null).first();
 }
-async function getCustomer(env,req){
+export async function getCustomer(env,req){
   const token=getCookie(req,SESSION);
   if(!/^[A-Za-z0-9_-]{43}$/.test(token))return null;
   return env.DB.prepare("SELECT c.id,c.email,c.display_name,p.whatsapp FROM sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_profiles p ON p.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND datetime(s.expires_at)>datetime('now')").bind(await sha(token)).first();

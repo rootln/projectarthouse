@@ -23,6 +23,7 @@ function formattedPhone(value){const parts=dial.split(value);return parts?parts.
 function initials(value){return (value||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase()||'A';}
 function renderProfile(){
   profile.hidden=false;
+  try{if(sessionStorage.getItem('arthouse.return-checkout')==='1'){const a=$('profile-next');a.href='/checkout/';a.firstChild.textContent='Continue to checkout ';}}catch{}
   $('profile-form').hidden=true;$('profile-view').hidden=false;
   $('welcome').textContent=customer.name?'Hello, '+customer.name.split(/\s+/)[0]+'.':'Welcome.';
   $('avatar').textContent=initials(customer.name);

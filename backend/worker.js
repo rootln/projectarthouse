@@ -1,4 +1,5 @@
 import { handleAuth } from './auth.js';
+import { handleCheckout, hostingAddons } from './checkout.js';
 // Cloudflare backend bootstrap. No customer data or credentials are exposed.
 const reply = (data, status = 200) =>
   Response.json(data, {
@@ -14,6 +15,7 @@ export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path.startsWith("/api/auth/")) return handleAuth(request, env, ctx);
+    if (path.startsWith("/api/checkout/") || path === "/api/payments/webhook") return handleCheckout(request, env);
     if (path === "/api/health") {
       if (request.method !== "GET") return reply({ error: "Method not allowed" }, 405);
       const [db, media] = await Promise.allSettled([
@@ -38,7 +40,7 @@ WHERE t.status = 'active'
 ORDER BY t.category, t.title, t.id
 LIMIT 100
         `).all();
-        return reply({ templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' }, hosting_addons: [ { id: 'hosting-15', days: 15, price_paise: 9900, currency: 'INR' }, { id: 'hosting-20', days: 20, price_paise: 12900, currency: 'INR' }, { id: 'hosting-30', days: 30, price_paise: 13900, currency: 'INR' } ] });
+        return reply({ templates: results ?? [], hosting_addon: { days: 15, price_paise: 9900, currency: 'INR' }, hosting_addons: hostingAddons });
       } catch {
         return reply({ error: "Catalogue temporarily unavailable" }, 503);
       }
