@@ -2,6 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const catalogue = $('catalogue'), notice = $('notice'), results = $('results'), cartDialog = $('cart');
+  const previewDialog = $('preview-dialog'), previewHost = $('preview-frame-host');
+  let activePreview=null, previewTrigger=null, previewTimer;
   const format = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2,minimumFractionDigits:0});
   const money = paise => format.format(paise / 100);
   const labels = {'wedding':'Wedding','birthday':'Birthday','engagement':'Engagement','anniversary':'Anniversary','baby-shower':'Baby shower','housewarming':'Housewarming','other':'Other'};
@@ -20,21 +22,62 @@
   function save(){try{localStorage.setItem(KEY,JSON.stringify([...cart]));}catch{}}
   function say(message){const t=$('toast');t.textContent=message;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2600);}
   function duration(p){return Number.isInteger(p.hosting_days)&&p.hosting_days>0 ? p.hosting_days+' days hosting' : 'Hosting details pending';}
-  function makeLink(text,path,className){const a=node('a',className,text);a.href=path;a.target='_blank';a.rel='noopener';return a;}
+  function addProduct(p){if(cart.has(p.id))return false;cart.add(p.id);save();render();renderCart();say('Added to cart');return true;}
+  function setMode(mode){
+    $('preview-stage').dataset.mode=mode;
+    $('preview-mobile').setAttribute('aria-pressed',String(mode==='mobile'));
+    $('preview-desktop').setAttribute('aria-pressed',String(mode==='desktop'));
+  }
+  function previewButton(p){$('preview-add').textContent=cart.has(p.id)?'View cart':'Add to cart';}
+  function openPreview(p,trigger){
+    const path=safePath(p.preview_path);if(!path)return;
+    if(previewDialog.open)return;
+    activePreview=p;previewTrigger=trigger;
+    $('preview-title').textContent=p.title;
+    $('preview-detail').textContent=money(p.price_paise)+' · '+duration(p);
+    $('preview-full').href=path;
+    setMode('mobile');previewButton(p);
+    const loading=$('preview-loading');loading.textContent='Loading live preview…';loading.hidden=false;
+    const frame=node('iframe');frame.title='Interactive preview of '+p.title;
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads');
+    frame.setAttribute('allow','autoplay; fullscreen');frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    frame.addEventListener('load',()=>{if(activePreview===p&&frame.isConnected){loading.hidden=true;clearTimeout(previewTimer);}});
+    frame.src=path;previewHost.replaceChildren(frame);
+    previewDialog.showModal();$('preview-close').focus();
+    clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(activePreview===p)loading.hidden=true;},10000);
+  }
+  function closePreview(){
+    if(previewDialog.open)previewDialog.close();
+  }
+  previewDialog.addEventListener('close',()=>{
+    clearTimeout(previewTimer);previewHost.replaceChildren();activePreview=null;$('preview-loading').hidden=true;
+    const target=previewTrigger;previewTrigger=null;
+    if(!cartDialog.open){if(target&&target.isConnected)target.focus();else $('open-cart').focus();}
+  });
+  $('preview-close').addEventListener('click',closePreview);
+  $('preview-mobile').addEventListener('click',()=>setMode('mobile'));
+  $('preview-desktop').addEventListener('click',()=>setMode('desktop'));
+  $('preview-add').addEventListener('click',()=>{
+    if(!activePreview)return;
+    if(cart.has(activePreview.id)){closePreview();openCart();return;}
+    addProduct(activePreview);previewButton(activePreview);
+  });
   function productCard(p){
     const article=node('article','product'), preview=safePath(p.preview_path);
-    const art=node('div','art '+(labels[p.category]?p.category:'other'));
+    const art=node(preview?'button':'div','art '+(labels[p.category]?p.category:'other')+(preview?' art-button':''));
+    if(preview){art.type='button';art.setAttribute('aria-label','Live preview of '+p.title);art.setAttribute('aria-haspopup','dialog');art.addEventListener('click',()=>openPreview(p,art));}
     const thumb=safePath(p.thumbnail_path);
     if(thumb){const img=node('img');img.src=thumb;img.alt=p.title+' invitation sample';img.loading='lazy';art.append(img);}
-    else if(p.category==='birthday'){const design=node('div','birthday-art');design.setAttribute('aria-hidden','true');design.append(node('span','heart','♡'),node('span','card-phrase','A little world made just for you'));art.append(design);}
+    else if(p.category==='birthday'){const design=node('span','birthday-art');design.setAttribute('aria-hidden','true');design.append(node('span','heart','♡'),node('span','card-phrase','A little world made just for you'));art.append(design);}
     else{art.append(node('span','card-phrase',p.title));}
+    if(preview)art.append(node('span','preview-chip','Live preview'));
     const info=node('div','product-info'), title=node('h3','product-title',p.title);
     info.append(node('p','category',labels[p.category]||'Other'),title,node('p','product-description',p.summary||''));
     const price=node('div','price-row');price.append(node('span','price',money(p.price_paise)),node('span','duration',duration(p)));info.append(price);
     const actions=node('div','actions');
-    if(preview)actions.append(makeLink('Preview',preview,'secondary'));
+    if(preview){const live=node('button','secondary','Live preview');live.type='button';live.setAttribute('aria-haspopup','dialog');live.addEventListener('click',()=>openPreview(p,live));actions.append(live);}
     const add=node('button','primary',cart.has(p.id)?'In cart ✓':'Add to cart');add.type='button';
-    add.addEventListener('click',()=>{if(cart.has(p.id)){openCart();return;}cart.add(p.id);save();render();renderCart();say('Added to cart');});
+    add.addEventListener('click',()=>{if(!addProduct(p))openCart();});
     actions.append(add);info.append(actions);article.append(art,info);return article;
   }
   function showNotice(message,retry=false){notice.replaceChildren(node('p','',message));if(retry){const btn=node('button','','Try again');btn.type='button';btn.addEventListener('click',load);notice.append(btn);}notice.hidden=false;}
