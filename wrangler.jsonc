@@ -8,7 +8,8 @@
     "directory": "./.cloudflare-output",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api/*",
+      "/invites/test/*"
     ]
   },
   "d1_databases": [
