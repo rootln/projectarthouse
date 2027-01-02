@@ -8,8 +8,9 @@
   <title>Invitation templates | Project Arthouse</title>
   <meta name="description" content="Explore interactive wedding and birthday invitation websites.">
   <link rel="icon" type="image/png" href="https://res.cloudinary.com/dxrqlmgcz/image/upload/e_trim/c_limit,w_96/v1791463140/3_ojtlia.png">
-  <link rel="stylesheet" href="/templates/marketplace.css?v=3">
-  <script src="/templates/marketplace.js?v=3" defer></script>
+  <link rel="stylesheet" href="/templates/marketplace.css?v=4">
+  <script src="/templates/cart-store.js?v=1" defer></script>
+  <script src="/templates/marketplace.js?v=4" defer></script>
 </head>
 <body>
   <header class="header">
@@ -44,9 +45,14 @@
         <button class="filter" data-category="other" aria-pressed="false">Other</button>
       </div>
       <p class="results" id="results" aria-live="polite">Loading collection…</p>
-      <div id="catalogue" class="catalogue" aria-busy="true"></div>
+      <div id="catalogue" class="catalogue" aria-busy="true"><article class="product skeleton-card" aria-hidden="true"><div class="skel skel-art"></div><div class="product-info"><div class="skel skel-small"></div><div class="skel skel-title"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-price"></div><div class="skel skel-action"></div></div></article><article class="product skeleton-card" aria-hidden="true"><div class="skel skel-art"></div><div class="product-info"><div class="skel skel-small"></div><div class="skel skel-title"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-price"></div><div class="skel skel-action"></div></div></article></div>
+      <template id="catalogue-skeleton"><article class="product skeleton-card" aria-hidden="true"><div class="skel skel-art"></div><div class="product-info"><div class="skel skel-small"></div><div class="skel skel-title"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-price"></div><div class="skel skel-action"></div></div></article><article class="product skeleton-card" aria-hidden="true"><div class="skel skel-art"></div><div class="product-info"><div class="skel skel-small"></div><div class="skel skel-title"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-price"></div><div class="skel skel-action"></div></div></article></template>
       <div id="notice" class="notice" hidden></div>
       <noscript>Enable JavaScript to view the invitation catalogue.</noscript>
+    </section>
+    <section class="custom-project" aria-labelledby="custom-title">
+      <div class="custom-copy"><p class="eyebrow">Made especially for you</p><h2 id="custom-title">Your story, in 3D.</h2><p>A bespoke invitation with custom images and video of the couple in a 3D animated style. We'll confirm availability and your brief before starting.</p><div class="custom-details"><strong>₹1,999</strong><span>Minimum 10 days · Subject to availability</span></div><div class="custom-actions"><a class="primary" href="https://wa.me/916370388502?text=Hi%20Project%20Arthouse%21%20I%27m%20interested%20in%20the%20custom%203D%20invitation%20project.%20Could%20you%20confirm%20availability%3F" target="_blank" rel="noopener">Check availability on WhatsApp ↗</a><a class="secondary" href="mailto:hello@projectarthouse.com?subject=Custom%203D%20invitation%20enquiry">Email us</a></div></div>
+      <div class="custom-visual"><img src="/templates/wedding-01/assets/couple-v13.webp" alt="Example of the illustrated couple style" loading="lazy"><span class="custom-caption">Example artwork</span></div>
     </section>
     <section class="how" aria-labelledby="how-heading">
       <h2 id="how-heading">From a template to yours.</h2>
