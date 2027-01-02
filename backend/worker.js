@@ -23,6 +23,23 @@ export default {
       const ok = database && storage;
       return reply({ ok, database, storage }, ok ? 200 : 503);
     }
+    if (path === "/api/templates") {
+      if (request.method !== "GET") return reply({ error: "Method not allowed" }, 405);
+      try {
+        const { results } = await env.DB.prepare(`
+SELECT t.id, t.slug, t.title, t.summary, t.category, t.price_paise,
+       t.currency, t.thumbnail_path, t.preview_path, t.current_version AS version
+FROM templates AS t
+JOIN template_versions AS v ON v.template_id = t.id AND v.version = t.current_version
+WHERE t.status = 'active'
+ORDER BY t.category, t.title, t.id
+LIMIT 100
+        `).all();
+        return reply({ templates: results ?? [] });
+      } catch {
+        return reply({ error: "Catalogue temporarily unavailable" }, 503);
+      }
+    }
     if (path === "/api" || path.startsWith("/api/"))
       return reply({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
